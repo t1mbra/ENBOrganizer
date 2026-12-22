@@ -14,17 +14,29 @@ class Check {
             Application.ResourceAssembly = typeof(App).Assembly;
             var app = new App();
             app.InitializeComponent();
-            app.StartupUri = null;
             var window = new MainView();
             window.Show();
             Directory.CreateDirectory("screens");
             var list = (ListBox)window.FindName("Navigation");
             var button = (Button)window.FindName("Expand");
             if (list.Items.Count != 4) throw new Exception("Navigation count");
-            for (int pass=0; pass<2; pass++) {
-                window.Width = pass == 0 ? 980 : 720;
+            for (int pass=0; pass<3; pass++) {
+                if (pass == 1) {
+            dynamic model = window.DataContext;
+            var game = new ENBOrganizer.Domain.Entities.Game("Skyrim Special Edition", Path.GetFullPath("Check.exe"));
+            model.PageViewModels[1].Models.Add(game);
+            model.SettingsService.CurrentGame = game;
+            var binary = new ENBOrganizer.Domain.Entities.Binary("ENBSeries 0.499", game) { IsEnabled = true };
+            model.PageViewModels[2].Models.Add(binary);
+            model.PageViewModels[2].Models.Add(new ENBOrganizer.Domain.Entities.Binary("Previous version", game));
+            model.PageViewModels[3].Models.Add(new ENBOrganizer.Domain.Entities.Preset("Northern Light", game) {
+                IsEnabled = true, Binary = binary, Description = "Daylight and interiors"
+            });
+            model.PageViewModels[3].Models.Add(new ENBOrganizer.Domain.Entities.Preset("Winter", game));
+                }
+                window.Width = pass != 2 ? 980 : 720;
                 window.Height = 600;
-                if(pass==1) button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if(pass==2) button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 for (int i=0; i<4; i++) {
                     list.SelectedIndex=i;
                     window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(delegate {}));
