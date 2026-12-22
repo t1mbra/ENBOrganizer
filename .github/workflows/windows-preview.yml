@@ -14,18 +14,22 @@ jobs:
         run: |
           if (Test-Path ENBOrganizer/packages) { Move-Item ENBOrganizer/packages "$env:RUNNER_TEMP/old-packages" }
           nuget restore ENBOrganizer/ENBOrganizer.sln
-      - name: Install legacy reference assemblies
-        shell: pwsh
-        run: |
-          nuget install Microsoft.NETFramework.ReferenceAssemblies.net45 -Version 1.0.3 -OutputDirectory "$env:RUNNER_TEMP\refs"
-          $root = "$env:RUNNER_TEMP\refs\Microsoft.NETFramework.ReferenceAssemblies.net45.1.0.3\build"
-          "FrameworkPathOverride=$root\.NETFramework\v4.5" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Build
-        run: msbuild ENBOrganizer/ENBOrganizer.sln /m /p:Configuration=Release /p:TargetFrameworkRootPath="$env:RUNNER_TEMP\refs\Microsoft.NETFramework.ReferenceAssemblies.net45.1.0.3\build"
-      - name: Verify executable
+        run: msbuild ENBOrganizer/ENBOrganizer.sln /m /p:Configuration=Release /p:TargetFrameworkVersion=v4.8 /p:PreviewBuild=true
+      - name: Verify executable and main window
         shell: pwsh
+        working-directory: ENBOrganizer/ENBOrganizer.App/bin/Release
         run: |
-          if (!(Test-Path 'ENBOrganizer/ENBOrganizer.App/bin/Release/ENB Organizer.exe')) { throw 'Executable missing' }
+          $p = Start-Process '.\ENB Organizer.exe' -PassThru
+          try {
+            1..30 | ForEach-Object {
+              Start-Sleep -Milliseconds 500
+              $p.Refresh()
+              if ($p.HasExited) { throw 'Unexpected exit' }
+            }
+            if ($p.MainWindowTitle -ne 'ENB Organizer' -or !$p.Responding) { throw "Startup failed: $($p.MainWindowTitle)" }
+            Write-Host "Responsive: $($p.MainWindowTitle)"
+          } finally { if (!$p.HasExited) { $p.Kill() } }
       - uses: actions/upload-artifact@v4
         with:
           name: ENB-Organizer-preview
