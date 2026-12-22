@@ -4,14 +4,13 @@
         xmlns:games="clr-namespace:ENBOrganizer.App.Views.Games"
         xmlns:binaries="clr-namespace:ENBOrganizer.App.Views.Binaries"
         xmlns:presets="clr-namespace:ENBOrganizer.App.Views.Presets"
-        xmlns:master="clr-namespace:ENBOrganizer.App.Views.Master"
         xmlns:converters="clr-namespace:ENBOrganizer.App.Converters"
         xmlns:gameViewModels="clr-namespace:ENBOrganizer.App.ViewModels.Games"
         xmlns:binaryViewModels="clr-namespace:ENBOrganizer.App.ViewModels.Binaries"
         xmlns:presetViewModels="clr-namespace:ENBOrganizer.App.ViewModels.Presets"
-        xmlns:masterViewModels="clr-namespace:ENBOrganizer.App.ViewModels.Master"
         xmlns:entities="clr-namespace:ENBOrganizer.Domain.Entities;assembly=ENBOrganizer.Domain"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:vm="clr-namespace:ENBOrganizer.App.ViewModels"
         Name="RootElement"
         Icon="IconFinal.ico"
         Title="ENB Organizer"
@@ -25,8 +24,8 @@
         TextElement.FontSize="14"
         TextOptions.TextFormattingMode="Ideal" 
         TextOptions.TextRenderingMode="Auto"        
-        Background="{DynamicResource MaterialDesignPaper}"
-        FontFamily="{StaticResource MaterialDesignFont}"
+        Background="#191A1E"
+        FontFamily="Segoe UI"
         DataContext="{Binding Source={StaticResource ViewModelLocator}, Path=MainViewModel, Mode=OneTime}" Closing="RootElement_Closing">
     <Window.Resources>
         <ResourceDictionary>
@@ -49,9 +48,7 @@
                 <presets:EditPresetView />
             </DataTemplate>
 
-            <DataTemplate DataType="{x:Type masterViewModels:AddMasterListItemViewModel}">
-                <master:AddMasterListItemView />
-            </DataTemplate>
+
 
             <DataTemplate DataType="{x:Type presetViewModels:GlobalEnbLocalViewModel}">
                 <presets:GlobalEnbLocalView />
@@ -69,146 +66,117 @@
     </Window.Resources>
 
     <materialDesign:DialogHost Identifier="RootDialog" DialogContent="{Binding CurrentDialogViewModel}" IsOpen="{Binding IsDialogOpen}">
-        <materialDesign:DrawerHost IsLeftDrawerOpen="{Binding ElementName=MenuToggleButton, Path=IsChecked}">
-            <materialDesign:DrawerHost.LeftDrawerContent>
-                <DockPanel>
-                    <DockPanel.Resources>
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Bottom" Background="#23252A" Height="36">
+                <Button DockPanel.Dock="Right" ToolTip="Information and links" AutomationProperties.Name="Information and links"
+                        Click="ShowInfo" Width="44" Padding="0" Background="Transparent" BorderThickness="0" Foreground="#68BCFF" FontFamily="Segoe MDL2 Assets" Content="&#xE946;">
+                    <Button.ContextMenu>
+                        <ContextMenu Placement="Top" FontFamily="Segoe UI" Background="#292C32" Foreground="White">
+                            <MenuItem Header="Nexus Mods" Command="{Binding OpenNexusLinkCommand}"/>
+                            <MenuItem Header="GitHub" Command="{Binding OpenGitHubLinkCommand}"/>
+                            <MenuItem Header="ENB binaries" Command="{Binding OpenENBBinariesLinkCommand}"/>
+                            <Separator/>
+                            <MenuItem Header="About" Command="{Binding OpenAboutDialogCommand}"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <TextBlock Margin="16,0" VerticalAlignment="Center" FontSize="12" Foreground="#C3CBD5" Text="{Binding SettingsService.CurrentGame.Name, TargetNullValue='No game selected', FallbackValue='No game selected'}"/>
+            </DockPanel>
+            <DockPanel DockPanel.Dock="Left" Background="#202226" LastChildFill="True">
+                <DockPanel.Style>
+                    <Style TargetType="DockPanel">
+                        <Setter Property="Width" Value="218"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=Expand}" Value="False"><Setter Property="Width" Value="60"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DockPanel.Style>
+                <ToggleButton x:Name="Expand" DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="8,12" Width="44" Height="40" IsChecked="True"
+                    ToolTip="Show navigation labels" AutomationProperties.Name="Show navigation labels" FontFamily="Segoe MDL2 Assets" Content="&#xE700;" Foreground="#62B9FF" Background="Transparent" BorderThickness="0"/>
+                <ComboBox DockPanel.Dock="Bottom" Margin="10,16" MinWidth="0" MinHeight="38" MaxDropDownHeight="320" AutomationProperties.Name="Current game"
+                          ToolTip="{Binding SettingsService.CurrentGame.Name, FallbackValue='Select game'}"
+                          ItemsSource="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.Models}"
+                          SelectedItem="{Binding SettingsService.CurrentGame, Mode=TwoWay}" DisplayMemberPath="Name">
+                    <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem"><Setter Property="MinWidth" Value="190"/></Style></ComboBox.ItemContainerStyle>
+                </ComboBox>
+                <ListBox ItemsSource="{Binding PageViewModels}" SelectedItem="{Binding CurrentPageViewModel, Mode=TwoWay}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.Resources>
+                        <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+                            <StackPanel Orientation="Horizontal" ToolTip="Dashboard" AutomationProperties.Name="Dashboard">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="18" Width="36" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Dashboard" Margin="10,0" Visibility="{Binding IsChecked, ElementName=Expand, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                            </StackPanel>
+                        </DataTemplate>
                         <DataTemplate DataType="{x:Type gameViewModels:GamesViewModel}">
-                            <StackPanel Orientation="Horizontal" Margin="32 0 32 0">
-                                <materialDesign:PackIcon Kind="GamepadVariant" Width="24" Height="24" 
-                                                         VerticalAlignment="Center" Margin="0 0 5 0" />
-                                <TextBlock Text="Games" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" ToolTip="Games" AutomationProperties.Name="Games">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7FC;" FontSize="18" Width="36" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Games" Margin="10,0" Visibility="{Binding IsChecked, ElementName=Expand, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                             </StackPanel>
                         </DataTemplate>
                         <DataTemplate DataType="{x:Type binaryViewModels:BinariesViewModel}">
-                            <StackPanel Orientation="Horizontal" Margin="32 0 32 0">
-                                <materialDesign:PackIcon Kind="PackageVariantClosed" Width="24" Height="24" 
-                                                         VerticalAlignment="Center" Margin="0 0 5 0" />
-                                <TextBlock Text="Binaries" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" ToolTip="Binaries" AutomationProperties.Name="Binaries">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" FontSize="18" Width="36" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Binaries" Margin="10,0" Visibility="{Binding IsChecked, ElementName=Expand, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                             </StackPanel>
                         </DataTemplate>
                         <DataTemplate DataType="{x:Type presetViewModels:PresetsViewModel}">
-                            <StackPanel Orientation="Horizontal" Margin="32 0 32 0">
-                                <materialDesign:PackIcon Kind="PineTreeBox" Width="24" Height="24" 
-                                                         VerticalAlignment="Center" Margin="0 0 5 0" />
-                                <TextBlock Text="Presets" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" ToolTip="Presets" AutomationProperties.Name="Presets">
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9E9;" FontSize="18" Width="36" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Presets" Margin="10,0" Visibility="{Binding IsChecked, ElementName=Expand, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                             </StackPanel>
                         </DataTemplate>
-                        <DataTemplate DataType="{x:Type masterViewModels:MasterListViewModel}">
-                            <StackPanel Orientation="Horizontal" Margin="32 0 32 0">
-                                <materialDesign:PackIcon Kind="FormatListBulleted" Width="24" Height="24" 
-                                                         VerticalAlignment="Center" Margin="0 0 5 0" />
-                                <TextBlock Text="Master List" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </DockPanel.Resources>
-
-                    <ToggleButton Style="{StaticResource MaterialDesignHamburgerToggleButton}" 
-                                  DockPanel.Dock="Top" HorizontalAlignment="Right" Margin="16"
-                                  IsChecked="{Binding ElementName=MenuToggleButton, Path=IsChecked, Mode=TwoWay}" />
-                    <ListBox ItemsSource="{Binding PageViewModels, Mode=OneWay}" 
-                             SelectedItem="{Binding CurrentPageViewModel}" Margin="0 16 0 16" />
-                </DockPanel>
-            </materialDesign:DrawerHost.LeftDrawerContent>
-
-            <DockPanel>
-                <DockPanel.Resources>
-                    <DataTemplate DataType="{x:Type gameViewModels:GamesViewModel}">
-                        <games:GamesView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type binaryViewModels:BinariesViewModel}">
-                        <binaries:BinariesView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type presetViewModels:PresetsViewModel}">
-                        <presets:PresetsView />
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type masterViewModels:MasterListViewModel}">
-                        <master:MasterListView />
-                    </DataTemplate>
-                </DockPanel.Resources>
-                <materialDesign:ColorZone Padding="16" materialDesign:ShadowAssist.ShadowDepth="Depth2"
-                                          Mode="PrimaryMid" DockPanel.Dock="Top">
-                    <DockPanel>
-                        <ToggleButton x:Name="MenuToggleButton" Style="{StaticResource MaterialDesignHamburgerToggleButton}" 
-                                      IsChecked="{Binding IsMenuToggleChecked}" />
-                        <materialDesign:PopupBox DockPanel.Dock="Right" PlacementMode="BottomAndAlignRightEdges" StaysOpen="False">
-                            <StackPanel>
-                                <Button Command="{Binding ElementName=RootElement, Path=DataContext.OpenNexusLinkCommand, Mode=OneTime}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="Earth" />
-                                        <TextBlock Margin="8 0 0 0" VerticalAlignment="Center" Text="Nexus Page" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding ElementName=RootElement, Path=DataContext.OpenGitHubLinkCommand, Mode=OneTime}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="GithubCircle" />
-                                        <TextBlock Margin="8 0 0 0" VerticalAlignment="Center" Text="GitHub" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding ElementName=RootElement, Path=DataContext.OpenENBBinariesLinkCommand, Mode=OneTime}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="PackageVariantClosed" />
-                                        <TextBlock Margin="8 0 0 0" VerticalAlignment="Center" Text="Download ENB Binaries" />
-                                    </StackPanel>
-                                </Button>
-                                <Button Command="{Binding ElementName=RootElement, Path=DataContext.OpenAboutDialogCommand, Mode=OneTime}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="Help" />
-                                        <TextBlock Margin="8 0 0 0" VerticalAlignment="Center" Text="About" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </materialDesign:PopupBox>
-                        <Button Command="{Binding OpenNexusLinkCommand}"
-                                Style="{DynamicResource MaterialDesignFlatButton}" 
-                                Visibility="{Binding UpdateAvailable, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                DockPanel.Dock="Right" Foreground="{DynamicResource SecondaryAccentBrush}">
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="Sync" />
-                                <TextBlock Margin="2 0 0 0" VerticalAlignment="Center">UPDATE</TextBlock>
-                            </StackPanel>
-                        </Button>
-                        <ComboBox ItemsSource="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.Models, Mode=OneWay}"
-                                  SelectedItem="{Binding SettingsService.CurrentGame, Mode=TwoWay}"
-                                  IsSynchronizedWithCurrentItem="True" MinWidth="100" materialDesign:HintAssist.Hint="Select a game"
-                                  HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{DynamicResource PrimaryHueMidForegroundBrush}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal">
-                                        <ContentControl>
-                                            <ContentControl.Style>
-                                                <Style TargetType="ContentControl">
-                                                    <Setter Property="Content">
-                                                        <Setter.Value>
-                                                            <Image Source="{Binding ExecutablePath, Converter={StaticResource PathToIconConverter},Mode=OneWay}" 
-                                                                           Width="32" Height="32" DockPanel.Dock="Left" />
-                                                        </Setter.Value>
-                                                    </Setter>
-
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding ExecutablePath, Converter={StaticResource PathToIconConverter}, Mode=OneWay}" 
-                                                                             Value="{x:Null}">
-                                                            <Setter Property="Content">
-                                                                <Setter.Value>
-                                                                    <materialDesign:PackIcon Kind="Alert" Foreground="Salmon" Width="32" 
-                                                                                                     Height="32" ToolTip="File does not exist" />
-                                                                </Setter.Value>
-                                                            </Setter>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </ContentControl.Style>
-                                        </ContentControl>
-                                        
-                                        <Label Content="{Binding Name, Mode=OneWay}" VerticalAlignment="Center" FontSize="22" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </DockPanel>
-                </materialDesign:ColorZone>
-                <ContentControl Content="{Binding CurrentPageViewModel}" />
+                    </ListBox.Resources>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Margin" Value="6,2"/>
+                            <Setter Property="Padding" Value="4,12"/>
+                            <Setter Property="Foreground" Value="#F3F4F7"/>
+                            <Setter Property="Template">
+                                <Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Row" CornerRadius="5" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#33373E"/></Trigger>
+                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#164772"/><Setter Property="Foreground" Value="White"/></Trigger>
+                                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#72C6FF"/><Setter TargetName="Row" Property="BorderThickness" Value="1"/></Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate></Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
             </DockPanel>
-        </materialDesign:DrawerHost>
+            <ContentControl Content="{Binding CurrentPageViewModel}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <ContentControl.Resources>
+                    <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="32" Loaded="DashboardLoaded">
+                                <TextBlock Text="Dashboard" FontSize="30" FontWeight="SemiBold" Margin="0,0,0,24"/>
+                                <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Selected game" Foreground="#72C6FF" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding DataContext.SettingsService.CurrentGame.Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue='Select a game in the sidebar', TargetNullValue='Select a game in the sidebar'}" FontSize="24" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Enabled binaries" Foreground="#72C6FF" FontWeight="SemiBold"/>
+                                        <TextBlock Name="EnabledBinaries" FontSize="18" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Active ENB presets" Foreground="#72C6FF" FontWeight="SemiBold"/>
+                                        <TextBlock Name="EnabledPresets" FontSize="18" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type gameViewModels:GamesViewModel}"><games:GamesView/></DataTemplate>
+                    <DataTemplate DataType="{x:Type binaryViewModels:BinariesViewModel}"><binaries:BinariesView/></DataTemplate>
+                    <DataTemplate DataType="{x:Type presetViewModels:PresetsViewModel}"><presets:PresetsView/></DataTemplate>
+                </ContentControl.Resources>
+            </ContentControl>
+        </DockPanel>
     </materialDesign:DialogHost>
 </Window>

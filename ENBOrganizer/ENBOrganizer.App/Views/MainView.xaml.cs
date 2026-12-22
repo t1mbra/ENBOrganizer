@@ -1,5 +1,10 @@
 ﻿using GalaSoft.MvvmLight.Ioc;
 using System.Windows;
+using System.Linq;
+using System.Windows.Controls;
+using System.Runtime.InteropServices;
+using System;
+using ENBOrganizer.App.ViewModels;
 
 namespace ENBOrganizer.App
 {
@@ -19,6 +24,47 @@ namespace ENBOrganizer.App
             _settingsService.LoadWindowPosition(this);
             SizeWindowToFit();
             MoveWindowIntoView();
+            _settingsService.PropertyChanged += (sender, args) =>
+            {
+                if (args.PropertyName == "CurrentGame")
+                    Dispatcher.BeginInvoke(new Action(RefreshDashboard));
+            };
+            SourceInitialized += (sender, args) =>
+            {
+                int dark = 1;
+                DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(this).Handle, 20, ref dark, 4);
+            };
+        }
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+        private void ShowInfo(object sender, RoutedEventArgs e)
+        {
+            var button = (Button)sender;
+            button.ContextMenu.PlacementTarget = button;
+            button.ContextMenu.DataContext = DataContext;
+            button.ContextMenu.IsOpen = true;
+        }
+
+        private void DashboardLoaded(object sender, RoutedEventArgs e)
+        {
+            dashboard = (FrameworkElement)sender;
+            RefreshDashboard();
+        }
+
+        private FrameworkElement dashboard;
+        private void RefreshDashboard()
+        {
+            if (dashboard == null || !dashboard.IsLoaded) return;
+            var locator = (ViewModelLocator)FindResource("ViewModelLocator");
+            var binaries = (TextBlock)dashboard.FindName("EnabledBinaries");
+            var presets = (TextBlock)dashboard.FindName("EnabledPresets");
+            if (binaries == null || presets == null) return;
+            binaries.Text = _settingsService.CurrentGame == null ? "No game selected" :
+                string.Join(Environment.NewLine, locator.BinariesViewModel.Models.Where(x => x.IsEnabled).Select(x => x.Name).DefaultIfEmpty("None enabled"));
+            presets.Text = _settingsService.CurrentGame == null ? "No game selected" :
+                string.Join(Environment.NewLine, locator.PresetsViewModel.Models.Where(x => x.IsEnabled).Select(x => x.Name).DefaultIfEmpty("None enabled"));
         }
 
         private void SizeWindowToFit()

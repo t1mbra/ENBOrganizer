@@ -1,6 +1,5 @@
 ﻿using ENBOrganizer.App.ViewModels.Binaries;
 using ENBOrganizer.App.ViewModels.Games;
-using ENBOrganizer.App.ViewModels.Master;
 using ENBOrganizer.App.ViewModels.Presets;
 using ENBOrganizer.Domain.Entities;
 using ENBOrganizer.Domain.Services;
@@ -24,8 +23,6 @@ namespace ENBOrganizer.App.ViewModels
             SimpleIoc.Default.Register<GamesViewModel>();
             SimpleIoc.Default.Register<PresetsViewModel>();
             SimpleIoc.Default.Register<GamesViewModel>();
-            SimpleIoc.Default.Register<MasterListViewModel>();
-            SimpleIoc.Default.Register<AddMasterListItemViewModel>();
             SimpleIoc.Default.Register<BinariesViewModel>();
             SimpleIoc.Default.Register<AddPresetViewModel>();
             SimpleIoc.Default.Register<EditPresetViewModel>();
@@ -39,8 +36,6 @@ namespace ENBOrganizer.App.ViewModels
         public GamesViewModel GamesViewModel { get { return SimpleIoc.Default.GetInstance<GamesViewModel>(); } }
         public MainViewModel MainViewModel { get { return SimpleIoc.Default.GetInstance<MainViewModel>(); } }
         public GameDetailViewModel GameDetailViewModel { get { return SimpleIoc.Default.GetInstance<GameDetailViewModel>(); } }
-        public MasterListViewModel MasterListViewModel { get { return SimpleIoc.Default.GetInstance<MasterListViewModel>(); } }
-        public AddMasterListItemViewModel AddMasterListItemViewModel { get { return SimpleIoc.Default.GetInstance<AddMasterListItemViewModel>(); } }
         public BinariesViewModel BinariesViewModel { get { return SimpleIoc.Default.GetInstance<BinariesViewModel>(); } }
         public AddPresetViewModel AddPresetViewModel { get { return SimpleIoc.Default.GetInstance<AddPresetViewModel>(); } }
         public EditPresetViewModel EditPresetViewModel { get { return SimpleIoc.Default.GetInstance<EditPresetViewModel>(); } }

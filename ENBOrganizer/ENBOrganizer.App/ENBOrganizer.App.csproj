@@ -112,12 +112,10 @@
     <Compile Include="ViewModels\FileSystemViewModel.cs" />
     <Compile Include="ViewModels\Games\GameDetailViewModel.cs" />
     <Compile Include="ViewModels\InputViewModel.cs" />
-    <Compile Include="ViewModels\Master\AddMasterListItemViewModel.cs" />
     <Compile Include="ViewModels\Binaries\BinariesViewModel.cs" />
     <Compile Include="ViewModels\Presets\AddPresetViewModel.cs" />
     <Compile Include="ViewModels\IPageViewModel.cs" />
     <Compile Include="ViewModels\MainViewModel.cs" />
-    <Compile Include="ViewModels\Master\MasterListViewModel.cs" />
     <Compile Include="ViewModels\PageViewModelBase.cs" />
     <Compile Include="ViewModels\Presets\GlobalEnbLocalViewModel.cs" />
     <Compile Include="ViewModels\Presets\PresetsViewModel.cs" />
@@ -137,9 +135,7 @@
     <Compile Include="Views\InputView.xaml.cs">
       <DependentUpon>InputView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Master\AddMasterListItemView.xaml.cs">
-      <DependentUpon>AddMasterListItemView.xaml</DependentUpon>
-    </Compile>
+
     <Compile Include="Views\Binaries\BinariesView.xaml.cs">
       <DependentUpon>BinariesView.xaml</DependentUpon>
     </Compile>
@@ -147,9 +143,7 @@
     <Compile Include="Views\Presets\AddPresetView.xaml.cs">
       <DependentUpon>AddPresetView.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\Master\MasterListView.xaml.cs">
-      <DependentUpon>MasterListView.xaml</DependentUpon>
-    </Compile>
+
     <Compile Include="Views\Presets\GlobalEnbLocalView.xaml.cs">
       <DependentUpon>GlobalEnbLocalView.xaml</DependentUpon>
     </Compile>
@@ -176,10 +170,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\Master\AddMasterListItemView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
+
     <Page Include="Views\Binaries\BinariesView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -209,10 +200,7 @@
       <DependentUpon>MainView.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Page Include="Views\Master\MasterListView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
+
     <Page Include="Views\Presets\GlobalEnbLocalView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

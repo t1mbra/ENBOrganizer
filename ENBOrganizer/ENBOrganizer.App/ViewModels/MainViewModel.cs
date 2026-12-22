@@ -11,6 +11,12 @@ using System.Reflection;
 
 namespace ENBOrganizer.App.ViewModels
 {
+    public sealed class DashboardViewModel : IPageViewModel
+    {
+        public ICommand DeleteCommand { get; set; }
+        public ICommand OpenAddDialogCommand { get; set; }
+    }
+
     public class MainViewModel : ViewModelBase
     {
         private readonly ViewModelLocator _viewModelLocator;
@@ -44,28 +50,12 @@ namespace ENBOrganizer.App.ViewModels
             set { Set(nameof(IsDialogOpen), ref _isDialogOpen, value); }
         }
 
-        private bool _updateAvailable;
-
-        public bool UpdateAvailable
-        {
-            get { return _updateAvailable; }
-            set { Set(nameof(UpdateAvailable), ref _updateAvailable, value); }
-        }
-
         private DialogViewModelBase _currentDialogViewModel;
 
         public DialogViewModelBase CurrentDialogViewModel
         {
             get { return _currentDialogViewModel; }
             set { Set(nameof(CurrentDialogViewModel), ref _currentDialogViewModel, value); }
-        }
-
-        private bool _isMenuToggleChecked;
-
-        public bool IsMenuToggleChecked
-        {
-            get { return _isMenuToggleChecked; }
-            set { Set(nameof(IsMenuToggleChecked), ref _isMenuToggleChecked, value); }
         }
 
         public MainViewModel(GameService gameService, SettingsService settingsService, DialogService dialogService, MasterListService masterListService)
@@ -78,12 +68,13 @@ namespace ENBOrganizer.App.ViewModels
 
             PageViewModels = new List<IPageViewModel>()
             {
+                new DashboardViewModel(),
                 _viewModelLocator.GamesViewModel,
                 _viewModelLocator.BinariesViewModel,
                 _viewModelLocator.PresetsViewModel
             };
 
-            CurrentPageViewModel = _viewModelLocator.GamesViewModel;
+            CurrentPageViewModel = PageViewModels[0];
 
             OpenENBBinariesLinkCommand = new RelayCommand(OpenENBBinariesLink);
             OpenNexusLinkCommand = new RelayCommand(OpenNexusLink);
@@ -149,21 +140,6 @@ namespace ENBOrganizer.App.ViewModels
             catch (Exception) { }
         }
 
-        private async void CheckForUpdate()
-        {
-            try
-            {
-                UpdateAvailable = await UpdateService.IsUpdateAvailable();
-            }
-            catch (Exception exception)
-            {
-                UpdateAvailable = false;
-
-                _dialogService.ShowWarningDialog("Failed to check for update. If this error persists, check the ENB Organizer Nexus page for updates."
-                    + Environment.NewLine + Environment.NewLine + exception.Message);
-            }
-        }
-
         private void OpenGitHubLink()
         {
             try
@@ -210,9 +186,7 @@ namespace ENBOrganizer.App.ViewModels
                 case DialogName.GameDetail:
                     CurrentDialogViewModel = _viewModelLocator.GameDetailViewModel;
                     break;
-                case DialogName.AddMasterListItem:
-                    CurrentDialogViewModel = _viewModelLocator.AddMasterListItemViewModel;
-                    break;
+
                 case DialogName.AddPreset:
                     CurrentDialogViewModel = _viewModelLocator.AddPresetViewModel;
                     break;

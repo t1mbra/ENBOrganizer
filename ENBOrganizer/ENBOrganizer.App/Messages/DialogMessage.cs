@@ -3,8 +3,7 @@
     public enum DialogName
     {
         GameDetail,
-        AddMasterListItem,
-        AddBinary,
+        AddBinary = 2,
         AddPreset,
         EditPreset,
         GlobalEnbLocal,
