@@ -108,7 +108,7 @@ namespace ENBOrganizer.App.ViewModels
             UpgradeSettings();
             AddGamesFromRegistry();
             AddDefaultMasterListItems();     
-            CheckForUpdate();
+            // Legacy upstream update check disabled during startup.
         }
 
         private void UpgradeSettings()
