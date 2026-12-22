@@ -33,7 +33,6 @@ namespace ENBOrganizer.App.ViewModels
             set
             {
                 Set(nameof(CurrentPageViewModel), ref _currentPageViewModel, value);
-                IsMenuToggleChecked = false;
             }
         }
 
@@ -81,8 +80,7 @@ namespace ENBOrganizer.App.ViewModels
             {
                 _viewModelLocator.GamesViewModel,
                 _viewModelLocator.BinariesViewModel,
-                _viewModelLocator.PresetsViewModel,
-                _viewModelLocator.MasterListViewModel
+                _viewModelLocator.PresetsViewModel
             };
 
             CurrentPageViewModel = _viewModelLocator.GamesViewModel;
@@ -170,11 +168,11 @@ namespace ENBOrganizer.App.ViewModels
         {
             try
             {
-                Process.Start("https://github.com/SeeSharpCode/ENBOrganizer");
+                Process.Start("https://github.com/t1mbra/ENBOrganizer");
             }
             catch (Exception)
             {
-                _dialogService.ShowErrorDialog("Unable to open GitHub page. Visit https://github.com/SeeSharpCode/ENBOrganizer in your browser.");
+                _dialogService.ShowErrorDialog("Unable to open GitHub page. Visit https://github.com/t1mbra/ENBOrganizer in your browser.");
             }
         }
 
