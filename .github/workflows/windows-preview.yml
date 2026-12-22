@@ -1,0 +1,31 @@
+name: Windows preview
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: NuGet/setup-nuget@v2
+      - uses: microsoft/setup-msbuild@v2
+      - name: Restore packages
+        run: nuget restore ENBOrganizer/ENBOrganizer.sln
+      - name: Install legacy reference assemblies
+        shell: pwsh
+        run: |
+          nuget install Microsoft.NETFramework.ReferenceAssemblies.net45 -Version 1.0.3 -OutputDirectory "$env:RUNNER_TEMP\refs"
+          $root = "$env:RUNNER_TEMP\refs\Microsoft.NETFramework.ReferenceAssemblies.net45.1.0.3\build"
+          "FrameworkPathOverride=$root\.NETFramework\v4.5" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Build
+        run: msbuild ENBOrganizer/ENBOrganizer.sln /m /p:Configuration=Release /p:TargetFrameworkRootPath="$env:RUNNER_TEMP\refs\Microsoft.NETFramework.ReferenceAssemblies.net45.1.0.3\build"
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'ENBOrganizer/ENBOrganizer.App/bin/Release/ENB Organizer.exe')) { throw 'Executable missing' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ENB-Organizer-preview
+          path: ENBOrganizer/ENBOrganizer.App/bin/Release/
+          if-no-files-found: error
