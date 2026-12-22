@@ -11,7 +11,6 @@ class Check {
     [STAThread]
     static int Main() {
         try {
-            Application.ResourceAssembly = typeof(App).Assembly;
             var app = new App();
             app.InitializeComponent();
             var window = new MainView();
