@@ -11,7 +11,9 @@ jobs:
       - uses: NuGet/setup-nuget@v2
       - uses: microsoft/setup-msbuild@v2
       - name: Restore packages
-        run: nuget restore ENBOrganizer/ENBOrganizer.sln
+        run: |
+          if (Test-Path ENBOrganizer/packages) { Move-Item ENBOrganizer/packages "$env:RUNNER_TEMP/old-packages" }
+          nuget restore ENBOrganizer/ENBOrganizer.sln
       - name: Install legacy reference assemblies
         shell: pwsh
         run: |
