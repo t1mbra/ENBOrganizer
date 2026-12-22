@@ -16,9 +16,18 @@ jobs:
           nuget restore ENBOrganizer/ENBOrganizer.sln
       - name: Build
         run: msbuild ENBOrganizer/ENBOrganizer.sln /m /p:Configuration=Release /p:TargetFrameworkVersion=v4.8 /p:PreviewBuild=true
+      - name: Stage portable distribution
+        shell: pwsh
+        run: |
+          $bin = 'ENBOrganizer/ENBOrganizer.App/bin/Release'
+          New-Item -ItemType Directory -Path dist/lib -Force
+          Copy-Item "$bin/*.dll" dist/lib
+          Copy-Item "$bin/ENB Organizer.exe","$bin/ENB Organizer.exe.config" dist
+          $version = (Get-Item 'dist/ENB Organizer.exe').VersionInfo.ProductVersion
+          "VERSION=$version" >> $env:GITHUB_ENV
       - name: Verify executable and main window
         shell: pwsh
-        working-directory: ENBOrganizer/ENBOrganizer.App/bin/Release
+        working-directory: dist
         run: |
           $p = Start-Process '.\ENB Organizer.exe' -PassThru
           try {
@@ -30,8 +39,25 @@ jobs:
             if ($p.MainWindowTitle -ne 'ENB Organizer' -or !$p.Responding) { throw "Startup failed: $($p.MainWindowTitle)" }
             Write-Host "Responsive: $($p.MainWindowTitle)"
           } finally { if (!$p.HasExited) { $p.Kill() } }
+      - name: Render pages in disposable test copy
+        shell: pwsh
+        run: |
+          Copy-Item dist test-app -Recurse
+          Copy-Item test-app/lib/*.dll test-app
+          Push-Location test-app
+          $wpf = "C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8"
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /out:Check.exe /reference:"ENB Organizer.exe" /reference:"$wpf\PresentationFramework.dll" /reference:"$wpf\PresentationCore.dll" /reference:"$wpf\WindowsBase.dll" /reference:"$wpf\System.Xaml.dll" ../tests/Check.cs
+          if ($LASTEXITCODE) { throw 'Test compilation failed' }
+          Copy-Item 'ENB Organizer.exe.config' Check.exe.config
+          ./Check.exe
+          if ($LASTEXITCODE) { throw 'UI check failed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: ENB-Organizer-preview
-          path: ENBOrganizer/ENBOrganizer.App/bin/Release/
+          name: UI-check
+          path: test-app/screens/*.png
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ENB-Organizer-${{ env.VERSION }}
+          path: dist/
           if-no-files-found: error

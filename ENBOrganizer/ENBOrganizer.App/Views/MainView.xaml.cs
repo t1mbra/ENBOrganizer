@@ -39,6 +39,24 @@ namespace ENBOrganizer.App
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
+        private void SelectGame(object sender, RoutedEventArgs e)
+        {
+            ResizeSidebar(sender, e);
+            GameSelector.UpdateLayout();
+            GameSelector.Focus();
+            GameSelector.IsDropDownOpen = true;
+        }
+
+        private void ResizeSidebar(object sender, RoutedEventArgs e)
+        {
+            bool compact = Rail.Width > 60;
+            CompactGame.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+            Rail.Width = compact ? 60 : 218;
+            Expand.Content = compact ? "\uE76C" : "\uE76B";
+            Expand.ToolTip = compact ? "Expand sidebar" : "Collapse sidebar";
+            ((MainViewModel)DataContext).NavigationLabels = compact ? Visibility.Collapsed : Visibility.Visible;
+        }
+
         private void ShowInfo(object sender, RoutedEventArgs e)
         {
             var button = (Button)sender;

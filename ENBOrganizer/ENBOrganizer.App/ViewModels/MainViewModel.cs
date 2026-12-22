@@ -86,10 +86,22 @@ namespace ENBOrganizer.App.ViewModels
             InitializeApplication();
         }
 
+        private System.Windows.Visibility _navigationLabels = System.Windows.Visibility.Visible;
+        public System.Windows.Visibility NavigationLabels
+        {
+            get { return _navigationLabels; }
+            set { Set(nameof(NavigationLabels), ref _navigationLabels, value); }
+        }
+
+        public string BuildVersion
+        {
+            get { return "v" + Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion; }
+        }
+
         private void OpenAboutDialog()
         {
-            _dialogService.ShowInfoDialog("ENB Organizer v" + Assembly.GetExecutingAssembly().GetName().Version.ToString() +
-                Environment.NewLine + "By Breems");
+            _dialogService.ShowInfoDialog("ENB Organizer " + BuildVersion +
+                Environment.NewLine + "Original by Breems · Continued by t1mbra");
         }
 
         private void InitializeApplication()

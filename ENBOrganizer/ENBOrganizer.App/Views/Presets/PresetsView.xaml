@@ -11,219 +11,92 @@
              mc:Ignorable="d"
              DataContext="{Binding Source={StaticResource ViewModelLocator}, Path=PresetsViewModel}">
     <materialDesign:DialogHost Identifier="PresetNameDialog">
-        <DockPanel Margin="15">
-            <ToolBarTray DockPanel.Dock="Top" ToolBarTray.IsLocked="True">
-                <ToolBar Style="{DynamicResource MaterialDesignToolBar}" Loaded="ToolBar_Loaded">
-                    <Button Name="AddButton" ToolTip="Add a new preset" Padding="0" Margin="10 0 10 0"
-                            ToolTipService.ShowOnDisabled="True" Click="AddButton_Click">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <materialDesign:PackIcon Kind="PlusCircle" Width="24" Height="24" />
-                            <TextBlock Text="ADD" Margin="5 0 0 0" VerticalAlignment="Center" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Button>
-
-                    <Popup Name="AddPopup" StaysOpen="False" 
+    <DockPanel Margin="32,28,32,12">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+            <Button DockPanel.Dock="Right" Style="{StaticResource AddAction}" Content="＋  Add preset" Name="AddButton" Click="AddButton_Click"/>
+            <TextBlock Text="Presets" FontSize="30" FontWeight="SemiBold"/>
+        </DockPanel>
+        <Popup Name="AddPopup" StaysOpen="False" 
                        Placement="Bottom" PlacementTarget="{Binding ElementName=AddButton}">
                         <Border Padding="10" BorderBrush="{DynamicResource PrimaryHueDarkBrush}" BorderThickness="1" 
                             Background="{DynamicResource MaterialDesignPaper}">
                             <StackPanel Orientation="Vertical">
-                                <Button Content="IMPORT FOLDER OR ARCHIVE" 
+                                <Button Style="{StaticResource Action}" Content="Import folder or archive" 
                                     Command="{Binding OpenAddDialogCommand, Mode=OneTime}"
                                     Click="Button_Click"
                                     ToolTip="Create a preset from a folder or archive" />
-                                <Button Content="IMPORT INSTALLED FILES" 
+                                <Button Style="{StaticResource Action}" Content="Import installed files" 
                                     Command="{Binding ImportInstalledFilesCommand, Mode=OneTime}"
                                     Margin="0 10 0 0" Click="Button_Click" ToolTipService.ShowDuration="90000">
                                     <Button.ToolTip>
                                         <TextBlock>
                                         Create a preset from all known ENB files currently in the game folder. 
-                                        <LineBreak /><LineBreak />
-                                        Known ENB files are defined in the master list.
+                                        <LineBreak />
+                                        Review the detected files before importing.
                                         </TextBlock>
                                     </Button.ToolTip>
                                 </Button>
-                                <Button Content="ENBOOST" Margin="0 10 0 0" 
+                                <Button Style="{StaticResource Action}" Content="ENBoost" Margin="0 10 0 0" 
                                     Command="{Binding OpenAddENBoostPresetCommand, Mode=OneTime}"
                                     Click="Button_Click"
                                     ToolTip="Create a preset for ENBoost"/>
                             </StackPanel>
                         </Border>
                     </Popup>
-
-                    <Separator />
-
-                    <Button Command="{Binding SyncEnabledPresetsCommand}" 
-                            ToolTip="Sync in-game changes back to enabled preset(s)"
-                            ToolTipService.ShowOnDisabled="True"
-                            Padding="0" Margin="10 0 10 0">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="Sync" Width="24" Height="24" />
-                            <TextBlock Text="SYNC" Margin="5 0 0 0" VerticalAlignment="Center" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Button>
-
-                    <Button Command="{Binding DisableAllCommand, Mode=OneTime}" 
-                            ToolTip="Delete all preset files from the current game folder"
-                            ToolTipService.ShowOnDisabled="True"
-                            Padding="0" Margin="10 0 10 0">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="ImageBrokenVariant" Width="24" Height="24" />
-                            <TextBlock Text="DISABLE ALL" Margin="5 0 0 0" VerticalAlignment="Center" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Button>
-
-                    <Separator />
-
-                    <Button Command="{Binding AddGlobalEnbLocalCommand, Mode=OneTime}"
-                            ToolTip="Manage your global enblocal.ini file"
-                            Padding="0" Margin="10 0 10 0">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="Earth" Width="24" Height="24" />
-                            <TextBlock Text="GLOBAL ENBLOCAL" Margin="5 0 0 0" VerticalAlignment="Center" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Button>
-                </ToolBar>
-            </ToolBarTray>
-
-            <ScrollViewer Width="Auto" VerticalScrollBarVisibility="Auto" Margin="0 10 0 0">
-                <ContentControl>
-                    <ContentControl.Style>
-                        <Style TargetType="ContentControl">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate>
-                                        <ItemsControl ItemsSource="{Binding Models, Mode=OneWay}" Margin="0 10 0 0" Padding="6">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <WrapPanel Orientation="Horizontal" />
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate DataType="{x:Type entities:Preset}">
-                                                    <materialDesign:Card Margin="0 0 5 5" MaxWidth="300">
-                                                        <StackPanel>
-                                                            <Image Source="{Binding ImagePath, Mode=OneWay}" MaxWidth="300" Stretch="UniformToFill" />
-
-                                                            <Grid Margin="10">
-                                                                <Grid.RowDefinitions>
-                                                                    <RowDefinition />
-                                                                    <RowDefinition />
-                                                                    <RowDefinition />
-                                                                    <RowDefinition />
-                                                                </Grid.RowDefinitions>
-
-                                                                <Grid.ColumnDefinitions>
-                                                                    <ColumnDefinition />
-                                                                    <ColumnDefinition Width="*" />
-                                                                </Grid.ColumnDefinitions>
-
-                                                                <TextBlock Text="{Binding Name, Mode=OneWay}" FontWeight="Medium" FontSize="16" 
-                                                                           TextWrapping="Wrap" Grid.Row="0" Grid.ColumnSpan="2" />
-                                                                <TextBlock Text="{Binding Binary.Name, StringFormat='Binary: {0}', Mode=OneWay}" 
-                                                                           FontStyle="Italic" TextWrapping="Wrap" Style="{StaticResource CollapsibleTextBlock}"
-                                                                           Margin="0 2 0 0" Grid.Row="1" Grid.ColumnSpan="2" />
-                                                                <TextBlock Text="{Binding Description, Mode=OneWay}" TextWrapping="Wrap" 
-                                                                           Style="{StaticResource CollapsibleTextBlock}" Margin="0 8 0 0"
-                                                                           Grid.Row="2" Grid.ColumnSpan="2" />
-
-                                                                <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0 8 0 0" VerticalAlignment="Bottom">
-                                                                    <ToggleButton Command="{Binding ElementName=RootElement, Path=DataContext.ChangeStateCommand}"
-                                                                                  CommandParameter="{Binding}" IsChecked="{Binding IsEnabled, Mode=OneWay}"/>
-
-                                                                    <ToggleButton Command="{Binding ElementName=RootElement, Path=DataContext.SwitchGlobalENBLocalCommand}"
-                                                                                  CommandParameter="{Binding}" IsChecked="{Binding IsGlobalENBLocalEnabled, Mode=OneWay}"
-                                                                                  Style="{StaticResource MaterialDesignActionToggleButton}"
-                                                                                  ToolTip="Toggle global enblocal.ini" Background="Transparent">
-                                                                        <ToggleButton.Content>
-                                                                            <materialDesign:PackIcon Kind="EarthOff" 
-                                                                                                     Foreground="{DynamicResource PrimaryHueMidForegroundBrush}" />
-                                                                        </ToggleButton.Content>
-                                                                        <materialDesign:ToggleButtonAssist.OnContent>
-                                                                            <materialDesign:PackIcon Kind="Earth"
-                                                                                                     Foreground="{DynamicResource PrimaryHueLightBrush}" />
-                                                                        </materialDesign:ToggleButtonAssist.OnContent>
-                                                                    </ToggleButton>
-                                                                </StackPanel>
-
-                                                                <materialDesign:PopupBox PlacementMode="BottomAndAlignRightEdges" Grid.Row="3"
-                                                                                         StaysOpen="False" Grid.Column="1" Margin="0 0 0 3"
-                                                                                         VerticalAlignment="Bottom" HorizontalAlignment="Right">
-                                                                    <StackPanel Orientation="Vertical">
-                                                                        <Button Command="{Binding ElementName=RootElement, Path=DataContext.EditCommand, Mode=OneTime}" 
-                                                                                    CommandParameter="{Binding}">
-                                                                            <StackPanel Orientation="Horizontal">
-                                                                                <materialDesign:PackIcon Kind="Pencil" />
-                                                                                <TextBlock Margin="8 0 0 0" VerticalAlignment="Center" Text="Edit" />
-                                                                            </StackPanel>
-                                                                        </Button>
-                                                                        <Button Command="{Binding ElementName=RootElement, Path=DataContext.ViewFilesCommand, Mode=OneTime}" 
-                                                                                    CommandParameter="{Binding}">
-                                                                            <StackPanel Orientation="Horizontal">
-                                                                                <materialDesign:PackIcon Kind="Folder" />
-                                                                                <TextBlock Margin="8 0 0 0" VerticalAlignment="Center" Text="View Files" />
-                                                                            </StackPanel>
-                                                                        </Button>
-                                                                        <Button Command="{Binding ElementName=RootElement, Path=DataContext.ChangeImageCommand, Mode=OneTime}" 
-                                                                                    CommandParameter="{Binding}">
-                                                                            <StackPanel Orientation="Horizontal">
-                                                                                <materialDesign:PackIcon Kind="Image" />
-                                                                                <TextBlock Margin="8 0 0 0" VerticalAlignment="Center" Text="Change Image" />
-                                                                            </StackPanel>
-                                                                        </Button>
-                                                                        <Button Command="{Binding ElementName=RootElement, Path=DataContext.ClearImageCommand, Mode=OneTime}" 
-                                                                                    CommandParameter="{Binding}">
-                                                                            <StackPanel Orientation="Horizontal">
-                                                                                <materialDesign:PackIcon Kind="ImageBroken" />
-                                                                                <TextBlock Margin="8 0 0 0" VerticalAlignment="Center" Text="Clear Image" />
-                                                                            </StackPanel>
-                                                                        </Button>
-                                                                        <Button Command="{Binding ElementName=RootElement, Path=DataContext.DeleteCommand, Mode=OneTime}"
-                                                                                    CommandParameter="{Binding}">
-                                                                            <StackPanel Orientation="Horizontal">
-                                                                                <materialDesign:PackIcon Kind="Delete" />
-                                                                                <TextBlock Margin="8 0 0 0" VerticalAlignment="Center" Text="Delete" />
-                                                                            </StackPanel>
-                                                                        </Button>
-                                                                    </StackPanel>
-                                                                </materialDesign:PopupBox>
-                                                            </Grid>
-                                                        </StackPanel>
-                                                    </materialDesign:Card>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Models.Count}" Value="0">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate>
-                                                <TextBlock Text="Press the + button above to start adding presets." 
-                                                   VerticalAlignment="Center" HorizontalAlignment="Center" 
-                                                   Style="{StaticResource MaterialDesignTitleTextBlock}" />
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </DataTrigger>
-
-                                <DataTrigger Binding="{Binding SettingsService.CurrentGame}" Value="{x:Null}">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate>
-                                                <TextBlock Text="No game selected." VerticalAlignment="Center" HorizontalAlignment="Center" 
-                                                   Style="{StaticResource MaterialDesignTitleTextBlock}" />
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </ContentControl.Style>
-                </ContentControl>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Button Style="{StaticResource Action}" Margin="0,0,8,4" Content="Sync" Command="{Binding SyncEnabledPresetsCommand}" ToolTip="Save in-game changes to active presets"/>
+            <Button Style="{StaticResource Action}" Margin="0,0,8,4" Content="Global enblocal.ini" Command="{Binding AddGlobalEnbLocalCommand}"/>
+            <Button Style="{StaticResource Action}" Content="Disable all" Command="{Binding DisableAllCommand}" ToolTip="Remove all enabled preset files from the game folder"/>
+        </WrapPanel>
+        <Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Models}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource LibraryRow}">
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="Enable preset" AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}" Command="{Binding DataContext.ChangeStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="8,0,0,0">
+                                        <Button Style="{StaticResource GlyphAction}" ToolTip="Edit" Content="&#xE70F;" Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <Button Style="{StaticResource GlyphAction}" ToolTip="View files" Content="&#xE8B7;" Command="{Binding DataContext.ViewFilesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <Button Style="{StaticResource GlyphAction}" ToolTip="Change image" Content="&#xEB9F;" Command="{Binding DataContext.ChangeImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <Button Style="{StaticResource GlyphAction}" ToolTip="Clear image" Content="&#xE75C;" Command="{Binding DataContext.ClearImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <Button Style="{StaticResource GlyphAction}" ToolTip="Delete preset" Content="&#xE74D;" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Foreground="#FFAAA9"/>
+                                    </StackPanel>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding Name}" TextWrapping="Wrap"/>
+                                        <TextBlock Margin="0,3,0,0">
+                                            <TextBlock.Style><Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="Disabled"/><Setter Property="Foreground" Value="#BBC4D1"/>
+                                                <Style.Triggers><DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                    <Setter Property="Text" Value="Enabled"/><Setter Property="Foreground" Value="#74C6FF"/>
+                                                </DataTrigger></Style.Triggers>
+                                            </Style></TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Binary.Name, StringFormat='Binary: {0}'}" Foreground="#C3CBD5" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="#C3CBD5"/>
+                                        <CheckBox Content="Global enblocal.ini" Margin="0,8,0,4" IsChecked="{Binding IsGlobalENBLocalEnabled, Mode=OneWay}" Command="{Binding DataContext.SwitchGlobalENBLocalCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <Image Source="{Binding ImagePath}" HorizontalAlignment="Left" MaxHeight="128" Stretch="Uniform"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </ScrollViewer>
-        </DockPanel>
+            <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap" Foreground="#C3CBD5">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Setter Property="Text" Value="No presets yet. Choose Add preset to get started."/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Models.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                            <DataTrigger Binding="{Binding SettingsService.CurrentGame}" Value="{x:Null}"><Setter Property="Text" Value="Select a game in the sidebar to manage presets."/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+    </DockPanel>
     </materialDesign:DialogHost>
 </UserControl>

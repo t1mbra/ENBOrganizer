@@ -9,121 +9,62 @@
              mc:Ignorable="d"
              Name="RootElement"
              DataContext="{Binding Source={StaticResource ViewModelLocator}, Path=BinariesViewModel}">
-    <UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.PopupBox.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-    </UserControl.Resources>
-
     <materialDesign:DialogHost Identifier="RenameBinaryDialog">
-        <DockPanel Margin="15">
-            <ToolBarTray DockPanel.Dock="Top" ToolBarTray.IsLocked="True">
-                <ToolBar Style="{DynamicResource MaterialDesignToolBar}" Loaded="ToolBar_Loaded">
-                    <Button Command="{Binding OpenAddDialogCommand, Mode=OneTime}"
-                            ToolTip="Add new binary"
-                            ToolTipService.ShowOnDisabled="True"
-                            Padding="0" Margin="10 0 10 0">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="PlusCircle" Width="24" Height="24" />
-                            <TextBlock Text="ADD" Margin="5 0 0 0" VerticalAlignment="Center" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Button>
-
-                    <Separator />
-
-                    <Button Command="{Binding DisableAllCommand, Mode=OneTime}" 
-                            ToolTip="Delete all binary files from the current game folder"
-                            ToolTipService.ShowOnDisabled="True"
-                            Padding="0" Margin="10 0 10 0">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="ImageBrokenVariant" Width="24" Height="24" />
-                            <TextBlock Text="DISABLE ALL" Margin="5 0 0 0" VerticalAlignment="Center" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Button>
-                </ToolBar>
-            </ToolBarTray>
-
-            <ScrollViewer Width="Auto" VerticalScrollBarVisibility="Auto">
-                <ContentControl>
-                    <ContentControl.Style>
-                        <Style TargetType="ContentControl">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate>
-                                        <ItemsControl ItemsSource="{Binding Models}" Margin="0 10 0 0" HorizontalAlignment="Left">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate DataType="{x:Type entities:Binary}">
-                                                    <Border x:Name="Border" Padding="8" BorderThickness="0 0 0 1" BorderBrush="{DynamicResource MaterialDesignDivider}">
-                                                        <DockPanel>
-                                                            <ToggleButton DockPanel.Dock="Left" VerticalAlignment="Center" 
-                                                  Command="{Binding ElementName=RootElement, Path=DataContext.ChangeStateCommand}"
-                                                  CommandParameter="{Binding}" IsChecked="{Binding IsEnabled, Mode=OneWay}" />
-                                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" DockPanel.Dock="Left"
-                                                               Margin="5 0 0 0" TextWrapping="Wrap" Width="200" />
-                                                            <materialDesign:PopupBox PlacementMode="BottomAndAlignRightEdges" StaysOpen="False" DockPanel.Dock="Right">
-                                                                <StackPanel>
-                                                                    <Button Command="{Binding ElementName=RootElement, Path=DataContext.EditCommand, Mode=OneTime}" 
-                                                                    CommandParameter="{Binding}">
-                                                                        <StackPanel Orientation="Horizontal">
-                                                                            <materialDesign:PackIcon Kind="Pencil" />
-                                                                            <TextBlock Margin="8 0 0 0" VerticalAlignment="Center" Text="Rename" />
-                                                                        </StackPanel>
-                                                                    </Button>
-                                                                    <Button Command="{Binding ElementName=RootElement, Path=DataContext.ViewFilesCommand, Mode=OneTime}" 
-                                                                    CommandParameter="{Binding}">
-                                                                        <StackPanel Orientation="Horizontal">
-                                                                            <materialDesign:PackIcon Kind="Folder" />
-                                                                            <TextBlock Margin="8 0 0 0" VerticalAlignment="Center" Text="View Files" />
-                                                                        </StackPanel>
-                                                                    </Button>
-                                                                    <Button Command="{Binding ElementName=RootElement, Path=DataContext.DeleteCommand, Mode=OneTime}" 
-                                                                    CommandParameter="{Binding}">
-                                                                        <StackPanel Orientation="Horizontal">
-                                                                            <materialDesign:PackIcon Kind="Delete" />
-                                                                            <TextBlock Margin="8 0 0 0" VerticalAlignment="Center" Text="Delete" />
-                                                                        </StackPanel>
-                                                                    </Button>
-                                                                </StackPanel>
-                                                            </materialDesign:PopupBox>
-                                                        </DockPanel>
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Models.Count}" Value="0">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate>
-                                                <TextBlock Text="Press the + button above to start adding binaries." 
-                                                           VerticalAlignment="Center" HorizontalAlignment="Center" 
-                                                           Style="{StaticResource MaterialDesignTitleTextBlock}" />
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </DataTrigger>
-
-                                <DataTrigger Binding="{Binding SettingsService.CurrentGame}" Value="{x:Null}">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate>
-                                                <TextBlock Text="No game selected." VerticalAlignment="Center" HorizontalAlignment="Center" 
-                                                   Style="{StaticResource MaterialDesignTitleTextBlock}" />
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </ContentControl.Style>
-                </ContentControl>
-            </ScrollViewer>
+    <DockPanel Margin="32,28,32,12">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+            <Button DockPanel.Dock="Right" Style="{StaticResource AddAction}" Content="＋  Add binary" Command="{Binding OpenAddDialogCommand}"/>
+            <TextBlock Text="Binaries" FontSize="30" FontWeight="SemiBold"/>
         </DockPanel>
+        
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            
+            <Button Style="{StaticResource Action}" Content="Disable all" Command="{Binding DisableAllCommand}" ToolTip="Remove all enabled binary files from the game folder"/>
+        </WrapPanel>
+        <Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Models}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource LibraryRow}">
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="Enable binary" AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}" Command="{Binding DataContext.ChangeStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="8,0,0,0">
+                                        <Button Style="{StaticResource GlyphAction}" ToolTip="Rename" Content="&#xE70F;" Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <Button Style="{StaticResource GlyphAction}" ToolTip="View files" Content="&#xE8B7;" Command="{Binding DataContext.ViewFilesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        
+                                        <Button Style="{StaticResource GlyphAction}" ToolTip="Delete binary" Content="&#xE74D;" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Foreground="#FFAAA9"/>
+                                    </StackPanel>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding Name}" TextWrapping="Wrap"/>
+                                        <TextBlock Margin="0,3,0,0">
+                                            <TextBlock.Style><Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="Disabled"/><Setter Property="Foreground" Value="#BBC4D1"/>
+                                                <Style.Triggers><DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                    <Setter Property="Text" Value="Enabled"/><Setter Property="Foreground" Value="#74C6FF"/>
+                                                </DataTrigger></Style.Triggers>
+                                            </Style></TextBlock.Style>
+                                        </TextBlock>
+                                        
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap" Foreground="#C3CBD5">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Setter Property="Text" Value="No binaries yet. Choose Add binary to get started."/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Models.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                            <DataTrigger Binding="{Binding SettingsService.CurrentGame}" Value="{x:Null}"><Setter Property="Text" Value="Select a game in the sidebar to manage binaries."/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+    </DockPanel>
     </materialDesign:DialogHost>
 </UserControl>

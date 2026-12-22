@@ -14,7 +14,7 @@
         Name="RootElement"
         Icon="IconFinal.ico"
         Title="ENB Organizer"
-        MinWidth="640"
+        MinWidth="720"
         MinHeight="360"
         Width="1000"
         Height="750"
@@ -68,7 +68,7 @@
     <materialDesign:DialogHost Identifier="RootDialog" DialogContent="{Binding CurrentDialogViewModel}" IsOpen="{Binding IsDialogOpen}">
         <DockPanel>
             <DockPanel DockPanel.Dock="Bottom" Background="#23252A" Height="36">
-                <Button DockPanel.Dock="Right" ToolTip="Information and links" AutomationProperties.Name="Information and links"
+                <Button Style="{StaticResource GlyphAction}" DockPanel.Dock="Right" ToolTip="Information and links" AutomationProperties.Name="Information and links"
                         Click="ShowInfo" Width="44" Padding="0" Background="Transparent" BorderThickness="0" Foreground="#68BCFF" FontFamily="Segoe MDL2 Assets" Content="&#xE946;">
                     <Button.ContextMenu>
                         <ContextMenu Placement="Top" FontFamily="Segoe UI" Background="#292C32" Foreground="White">
@@ -80,49 +80,44 @@
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
-                <TextBlock Margin="16,0" VerticalAlignment="Center" FontSize="12" Foreground="#C3CBD5" Text="{Binding SettingsService.CurrentGame.Name, TargetNullValue='No game selected', FallbackValue='No game selected'}"/>
+                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12" Foreground="#C3CBD5" Text="{Binding BuildVersion}"/>
+                <TextBlock TextTrimming="CharacterEllipsis" Margin="16,0" VerticalAlignment="Center" FontSize="12" Foreground="#C3CBD5" Text="{Binding SettingsService.CurrentGame.Name, TargetNullValue='No game selected', FallbackValue='No game selected'}"/>
             </DockPanel>
-            <DockPanel DockPanel.Dock="Left" Background="#202226" LastChildFill="True">
-                <DockPanel.Style>
-                    <Style TargetType="DockPanel">
-                        <Setter Property="Width" Value="218"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsChecked, ElementName=Expand}" Value="False"><Setter Property="Width" Value="60"/></DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </DockPanel.Style>
-                <ToggleButton x:Name="Expand" DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="8,12" Width="44" Height="40" IsChecked="True"
-                    ToolTip="Show navigation labels" AutomationProperties.Name="Show navigation labels" FontFamily="Segoe MDL2 Assets" Content="&#xE700;" Foreground="#62B9FF" Background="Transparent" BorderThickness="0"/>
-                <ComboBox DockPanel.Dock="Bottom" Margin="10,16" MinWidth="0" MinHeight="38" MaxDropDownHeight="320" AutomationProperties.Name="Current game"
+            <DockPanel Name="Rail" DockPanel.Dock="Left" Background="#202226" Width="218">
+                <Button Name="Expand" Style="{StaticResource GlyphAction}" Click="ResizeSidebar" DockPanel.Dock="Top"
+                        HorizontalAlignment="Left" Margin="12,12" ToolTip="Collapse sidebar" Content="&#xE76B;"/>
+                <Button Style="{StaticResource GlyphAction}" Name="CompactGame" DockPanel.Dock="Bottom" Margin="10,16" Visibility="Collapsed"
+                        Content="&#xE7FC;" ToolTip="Select game" Click="SelectGame"/>
+                <ComboBox Name="GameSelector" Visibility="{Binding NavigationLabels}" DockPanel.Dock="Bottom" Margin="10,16" MinWidth="0" MinHeight="38" MaxDropDownHeight="320" AutomationProperties.Name="Current game"
                           ToolTip="{Binding SettingsService.CurrentGame.Name, FallbackValue='Select game'}"
                           ItemsSource="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.Models}"
                           SelectedItem="{Binding SettingsService.CurrentGame, Mode=TwoWay}" DisplayMemberPath="Name">
                     <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem"><Setter Property="MinWidth" Value="190"/></Style></ComboBox.ItemContainerStyle>
                 </ComboBox>
-                <ListBox ItemsSource="{Binding PageViewModels}" SelectedItem="{Binding CurrentPageViewModel, Mode=TwoWay}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox Name="Navigation" ItemsSource="{Binding PageViewModels}" SelectedItem="{Binding CurrentPageViewModel, Mode=TwoWay}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.Resources>
                         <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
                             <StackPanel Orientation="Horizontal" ToolTip="Dashboard" AutomationProperties.Name="Dashboard">
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE80F;" FontSize="18" Width="36" TextAlignment="Center" VerticalAlignment="Center"/>
-                                <TextBlock Text="Dashboard" Margin="10,0" Visibility="{Binding IsChecked, ElementName=Expand, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                <TextBlock Text="Dashboard" Margin="10,0" Visibility="{Binding DataContext.NavigationLabels, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             </StackPanel>
                         </DataTemplate>
                         <DataTemplate DataType="{x:Type gameViewModels:GamesViewModel}">
                             <StackPanel Orientation="Horizontal" ToolTip="Games" AutomationProperties.Name="Games">
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7FC;" FontSize="18" Width="36" TextAlignment="Center" VerticalAlignment="Center"/>
-                                <TextBlock Text="Games" Margin="10,0" Visibility="{Binding IsChecked, ElementName=Expand, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                <TextBlock Text="Games" Margin="10,0" Visibility="{Binding DataContext.NavigationLabels, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             </StackPanel>
                         </DataTemplate>
                         <DataTemplate DataType="{x:Type binaryViewModels:BinariesViewModel}">
                             <StackPanel Orientation="Horizontal" ToolTip="Binaries" AutomationProperties.Name="Binaries">
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" FontSize="18" Width="36" TextAlignment="Center" VerticalAlignment="Center"/>
-                                <TextBlock Text="Binaries" Margin="10,0" Visibility="{Binding IsChecked, ElementName=Expand, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                <TextBlock Text="Binaries" Margin="10,0" Visibility="{Binding DataContext.NavigationLabels, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             </StackPanel>
                         </DataTemplate>
                         <DataTemplate DataType="{x:Type presetViewModels:PresetsViewModel}">
                             <StackPanel Orientation="Horizontal" ToolTip="Presets" AutomationProperties.Name="Presets">
                                 <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9E9;" FontSize="18" Width="36" TextAlignment="Center" VerticalAlignment="Center"/>
-                                <TextBlock Text="Presets" Margin="10,0" Visibility="{Binding IsChecked, ElementName=Expand, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                <TextBlock Text="Presets" Margin="10,0" Visibility="{Binding DataContext.NavigationLabels, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.Resources>
@@ -145,7 +140,7 @@
                     </ListBox.ItemContainerStyle>
                 </ListBox>
             </DockPanel>
-            <ContentControl Content="{Binding CurrentPageViewModel}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <ContentControl Name="Workspace" Content="{Binding CurrentPageViewModel}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <ContentControl.Resources>
                     <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
