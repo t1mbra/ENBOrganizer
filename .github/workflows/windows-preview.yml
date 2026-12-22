@@ -23,11 +23,12 @@ jobs:
           New-Item -ItemType Directory -Path dist/lib -Force
           Copy-Item "$bin/*.dll" dist/lib
           Copy-Item "$bin/ENB Organizer.exe","$bin/ENB Organizer.exe.config" dist
+          Copy-Item dist startup-check -Recurse
           $version = (Get-Item 'dist/ENB Organizer.exe').VersionInfo.ProductVersion
           "VERSION=$version" >> $env:GITHUB_ENV
       - name: Verify executable and main window
         shell: pwsh
-        working-directory: dist
+        working-directory: startup-check
         run: |
           $p = Start-Process '.\ENB Organizer.exe' -PassThru
           try {

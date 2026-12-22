@@ -110,7 +110,7 @@
                         </DataTemplate>
                         <DataTemplate DataType="{x:Type binaryViewModels:BinariesViewModel}">
                             <StackPanel Orientation="Horizontal" ToolTip="Binaries" AutomationProperties.Name="Binaries">
-                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8B7;" FontSize="18" Width="36" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74C;" FontSize="18" Width="36" TextAlignment="Center" VerticalAlignment="Center"/>
                                 <TextBlock Text="Binaries" Margin="10,0" Visibility="{Binding DataContext.NavigationLabels, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             </StackPanel>
                         </DataTemplate>

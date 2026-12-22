@@ -58,7 +58,9 @@
                                     <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="Enable preset" AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}" Command="{Binding DataContext.ChangeStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                     <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="8,0,0,0">
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Edit" Content="&#xE70F;" Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
-                                        <Button Style="{StaticResource GlyphAction}" ToolTip="View files" Content="&#xE8B7;" Command="{Binding DataContext.ViewFilesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <Button Style="{StaticResource GlyphAction}" ToolTip="View files" Command="{Binding DataContext.ViewFilesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                            <Path Stroke="#DAE1EA" StrokeLineJoin="Round" StrokeThickness="1.25" Data="M1,3 L6,3 8,5 15,5 15,14 1,14 Z M1,7 L15,7"/>
+                                        </Button>
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Change image" Content="&#xEB9F;" Command="{Binding DataContext.ChangeImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Clear image" Content="&#xE75C;" Command="{Binding DataContext.ClearImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Delete preset" Content="&#xE74D;" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Foreground="#FFAAA9"/>
@@ -74,7 +76,7 @@
                                             </Style></TextBlock.Style>
                                         </TextBlock>
                                         <TextBlock Text="{Binding Binary.Name, StringFormat='Binary: {0}'}" Foreground="#C3CBD5" TextWrapping="Wrap"/>
-                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="#C3CBD5"/>
+                                        <TextBlock Style="{StaticResource CollapsibleTextBlock}" Text="{Binding Description}" TextWrapping="Wrap" Foreground="#C3CBD5"/>
                                         <CheckBox Content="Global enblocal.ini" Margin="0,8,0,4" IsChecked="{Binding IsGlobalENBLocalEnabled, Mode=OneWay}" Command="{Binding DataContext.SwitchGlobalENBLocalCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <Image Source="{Binding ImagePath}" HorizontalAlignment="Left" MaxHeight="128" Stretch="Uniform"/>
                                     </StackPanel>
