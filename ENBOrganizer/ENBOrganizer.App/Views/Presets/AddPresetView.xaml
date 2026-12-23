@@ -23,26 +23,14 @@
                     Style="{StaticResource MaterialDesignFlatButton}" 
                     Click="BrowseButton_Click" Grid.Row="3" Grid.Column="1" />
 
-            <Popup Name="AddPopup" StaysOpen="False" 
-                   Placement="Bottom" PlacementTarget="{Binding ElementName=BrowseButton}"
-                   Grid.Row="3" Grid.Column="1" >
-                <Border Padding="10" BorderBrush="{DynamicResource PrimaryHueMidBrush}" BorderThickness="1" 
-                            Background="{DynamicResource MaterialDesignPaper}">
-                    <StackPanel Orientation="Vertical">
+            <Popup Name="AddPopup" StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=BrowseButton}" Grid.Row="3" Grid.Column="1" VerticalOffset="5">
+                    <Border Background="#22252B" BorderBrush="#464D56" BorderThickness="1" CornerRadius="9" Padding="8" Width="280">
                         <StackPanel>
-                            <Button Content="BROWSE FOR FOLDER" 
-                                    Style="{StaticResource MaterialDesignFlatButton}" 
-                                    HorizontalAlignment="Left"
-                                    Command="{Binding BrowseForDirectoryCommand, Mode=OneTime}"
-                                    Click="Button_Click" />
-                            <Button Content="BROWSE FOR ARCHIVE" Style="{StaticResource MaterialDesignFlatButton}" 
-                                    HorizontalAlignment="Left" Margin="0 5 0 0"
-                                    Command="{Binding BrowseForArchiveCommand, Mode=OneTime}"
-                                    Click="Button_Click" />
+                            <Button Content="Choose folder" Height="50" Style="{StaticResource Action}" Command="{Binding BrowseForDirectoryCommand}" Click="Button_Click"/>
+                            <Button Content="Choose ZIP archive" Height="50" Margin="0,6,0,0" Style="{StaticResource Action}" Command="{Binding BrowseForArchiveCommand}" Click="Button_Click"/>
                         </StackPanel>
-                    </StackPanel>
-                </Border>
-            </Popup>
+                    </Border>
+                </Popup>
         </StackPanel>
 
         <CheckBox HorizontalAlignment="Left" Content="Use Global enblocal.ini" 

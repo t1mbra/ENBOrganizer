@@ -52,6 +52,17 @@ class Check {
             }
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (((FrameworkElement)window.FindName("Rail")).Width != 218) throw new Exception("Sidebar");
+            var pv = new ENBOrganizer.App.Views.Presets.PresetsView();
+            var popup = (System.Windows.Controls.Primitives.Popup)pv.FindName("AddPopup");
+            var child = (FrameworkElement)popup.Child;
+            child.Measure(new Size(400,400));
+            child.Arrange(new Rect(child.DesiredSize));
+            child.UpdateLayout();
+            var menuBmp = new RenderTargetBitmap(330,275,96,96,PixelFormats.Pbgra32);
+            menuBmp.Render(child);
+            var menuPng = new PngBitmapEncoder();
+            menuPng.Frames.Add(BitmapFrame.Create(menuBmp));
+            using(var output = File.Create("screens/add.png")) menuPng.Save(output);
             var prefs = new Preferences { Owner = window };
             prefs.Show();
             prefs.UpdateLayout();
@@ -61,6 +72,32 @@ class Check {
             encoder.Frames.Add(BitmapFrame.Create(shot));
             using (var stream = File.Create("screens/settings.png")) encoder.Save(stream);
             prefs.Close();
+            dynamic vm = window.DataContext;
+            for (int page=1; page<=3; page++)
+            {
+                dynamic tab = vm.PageViewModels[page];
+                if(page==1) tab.Models.Add(new ENBOrganizer.Domain.Entities.Game("Second game", Path.GetFullPath("ENB Organizer.exe")));
+                var prop = ((object)tab).GetType().GetProperty("DataService", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                dynamic service = prop.GetValue(tab,null);
+                service.Items.Clear();
+                foreach (var item in tab.Models) service.Items.Add(item);
+                string expected = tab.Models[1].Name;
+                tab.MoveRow(1,0);
+                Type repoType = typeof(ENBOrganizer.Domain.Data.Repository<>).MakeGenericType(((object)tab.Models[0]).GetType());
+                dynamic fresh = Activator.CreateInstance(repoType);
+                if (fresh.Items[0].Name != expected) throw new Exception("Order failed");
+                Console.WriteLine("Reloaded order " + page);
+            }
+            var trial = (ENBOrganizer.Domain.Entities.Game)vm.PageViewModels[1].Models[1];
+            trial.BinariesDirectory.Create();
+            trial.PresetsDirectory.Create();
+            var marker = Path.Combine(trial.BinariesDirectory.FullName,"test.txt");
+            File.WriteAllText(marker,"sample");
+            var target = new Options { Games=Path.GetFullPath("Games"), Binaries=Path.GetFullPath("TestBinaries") };
+            Preferences.CopyLibraries(target,new[]{trial});
+            if (!File.Exists(marker) || File.ReadAllText(Path.Combine(target.Binaries,trial.Name,"test.txt"))!="sample") throw new Exception("Copy failed");
+            try { Preferences.CopyLibraries(target,new[]{trial}); throw new Exception("Unexpected overwrite"); }
+            catch(IOException) { Console.WriteLine("Copy verified, repeat blocked"); }
             window.Close();
             return 0;
         } catch(Exception ex) { Console.Error.WriteLine(ex); return 1; }
