@@ -44,6 +44,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Deployment.cs" />
     <Compile Include="Constants.cs" />
     <Compile Include="Data\Repository.cs" />
     <Compile Include="Entities\Binary.cs" />

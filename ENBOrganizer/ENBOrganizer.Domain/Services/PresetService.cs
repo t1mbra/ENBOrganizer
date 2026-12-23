@@ -39,23 +39,5 @@ namespace ENBOrganizer.Domain.Services
             }
         }
 
-        public void SyncEnabledPresets()
-        {
-            foreach (Preset preset in Items.Where(preset => preset.IsEnabled))
-            {
-                foreach (FileSystemInfo presetFileSystemInfo in preset.Directory.GetFileSystemInfos())
-                {
-                    FileSystemInfo installedFileSystemInfo = 
-                        preset.Game.ExecutableDirectory.GetFileSystemInfos()
-                        .FirstOrDefault(gameFileSystemInfo => gameFileSystemInfo.Name.EqualsIgnoreCase(presetFileSystemInfo.Name) 
-                        && !FileSystemNames.EssentialNames.Any(name => name.EqualsIgnoreCase(gameFileSystemInfo.Name)));
-
-                    if (installedFileSystemInfo == null || (installedFileSystemInfo.Name.EqualsIgnoreCase(FileSystemNames.GlobalENBLocal) && preset.IsGlobalENBLocalEnabled))
-                        continue;
-
-                    installedFileSystemInfo.CopyTo(presetFileSystemInfo.FullName);
-                }
-            }
-        }
     }
 }

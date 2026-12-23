@@ -36,7 +36,10 @@ namespace ENBOrganizer.App.ViewModels
             SettingsService = settingsService;
 
             OpenAddDialogCommand = new RelayCommand(() => _dialogService.ShowDialog(DialogName), CanAdd);
-            DeleteCommand = new RelayCommand<TEntity>(entity => DataService.Delete(entity));
+            DeleteCommand = new RelayCommand<TEntity>(entity => {
+                try { DataService.Delete(entity); }
+                catch (System.Exception ex) { _dialogService.ShowErrorDialog(ex.Message); }
+            });
 
             Models = new ObservableCollection<TEntity>();
 

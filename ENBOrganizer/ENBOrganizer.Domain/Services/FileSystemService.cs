@@ -47,6 +47,7 @@ namespace ENBOrganizer.Domain.Services
 
         public override void Delete(TEntity entity)
         {
+            if (entity.IsEnabled) throw new IOException("Disable this item before deleting it.");
             try
             {
                 entity.Directory.DeleteRecursive();
@@ -58,10 +59,11 @@ namespace ENBOrganizer.Domain.Services
 
         public void DisableAll(Game currentGame)
         {
-            foreach (TEntity entity in GetByGame(currentGame))
+            foreach (TEntity entity in GetByGame(currentGame).Where(x => x.IsEnabled))
             {
                 entity.Disable();
                 entity.IsEnabled = false;
+                SaveChanges();
             }
 
             SaveChanges();

@@ -1,0 +1,271 @@
+using ENBOrganizer.Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Xml.Serialization;
+
+namespace ENBOrganizer.Domain
+{
+    public sealed class FileLayer
+    {
+        public string Owner, Blob;
+        public bool Direct;
+    }
+    public sealed class ManagedPath
+    {
+        public string Relative, Original;
+        public List<FileLayer> Layers = new List<FileLayer>();
+    }
+    public sealed class FileLedger
+    {
+        public string Revision;
+        public List<ManagedPath> Files = new List<ManagedPath>();
+        public List<string> Known = new List<string>();
+        public List<string> Enabled = new List<string>();
+    }
+
+    // One lock per installation. A pending transaction describes the exact pre-write state.
+    public sealed class Deployment : IDisposable
+    {
+        readonly string root, vault, index, pending;
+        readonly FileStream gate;
+        readonly FileLedger state;
+        static readonly StringComparer Match = StringComparer.OrdinalIgnoreCase;
+        static readonly XmlSerializer Xml = new XmlSerializer(typeof(FileLedger));
+
+        static string Hash(Stream stream)
+        {
+            using (var h = SHA256.Create()) return BitConverter.ToString(h.ComputeHash(stream)).Replace("-","");
+        }
+
+        public static string Storage(Game game)
+        {
+            using (var input = new MemoryStream(Encoding.UTF8.GetBytes(game.ExecutableDirectory.FullName.TrimEnd('\\').ToUpperInvariant())))
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ENB Organizer","Backups",Hash(input));
+        }
+
+        Deployment(Game game)
+        {
+            root = game.ExecutableDirectory.FullName;
+            if (!Directory.Exists(root)) throw new DirectoryNotFoundException(root);
+            vault = Storage(game);
+            if (Below(vault,root) || Below(root,vault)) throw new IOException("Backup location overlaps the game.");
+            Directory.CreateDirectory(vault);
+            index = Path.Combine(vault,"manifest.xml");
+            pending = Path.Combine(vault,"pending.xml");
+            gate = File.Open(Path.Combine(vault,"lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
+            try {
+                state = File.Exists(index) ? Read(index) : new FileLedger();
+                Recover();
+            } catch { gate.Dispose(); throw; }
+        }
+
+        public void Dispose() { gate.Dispose(); }
+        static bool Below(string path,string parent)
+        {
+            return (Path.GetFullPath(path).TrimEnd('\\')+"\\").StartsWith(Path.GetFullPath(parent).TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase);
+        }
+        static FileLedger Read(string path)
+        {
+            using (var stream = File.OpenRead(path)) return (FileLedger)Xml.Deserialize(stream);
+        }
+        static void Save(string path,FileLedger value)
+        {
+            var temp = path + "." + Guid.NewGuid().ToString("N");
+            using (var stream = File.Create(temp)) { Xml.Serialize(stream,value); stream.Flush(true); }
+            if (File.Exists(path)) File.Replace(temp,path,null);
+            else File.Move(temp,path);
+        }
+
+        static void RejectLink(string path)
+        {
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint)!=0)
+                throw new IOException("Linked files and folders are not supported: "+path);
+        }
+        static string Resolve(string folder,string relative)
+        {
+            if (String.IsNullOrEmpty(relative) || Path.IsPathRooted(relative) || relative.Contains(":"))
+                throw new IOException("Invalid library path.");
+            var path = folder;
+            foreach (var part in relative.Split('\\','/')) {
+                if (part.Length==0 || part==".." || part=="." || part.TrimEnd(' ','.')!=part) throw new IOException("Invalid path: "+relative);
+                path = Path.Combine(path,part);
+                if (Directory.Exists(path) || File.Exists(path)) RejectLink(path);
+            }
+            if (!Below(path,folder) || Directory.Exists(path)) throw new IOException("File conflict: "+path);
+            return path;
+        }
+
+        string Blob(string id)
+        {
+            if (id.Length!=64 || !id.All(Uri.IsHexDigit)) throw new IOException("Invalid backup reference.");
+            return Path.Combine(vault,id+".bin");
+        }
+        string Capture(string path)
+        {
+            try {
+                using (var input = new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read)) {
+                    string id=Hash(input), dest=Blob(id);
+                    if (!File.Exists(dest)) {
+                        input.Position=0;
+                        var tmp=dest+".tmp";
+                        using (var output=File.Create(tmp)) { input.CopyTo(output); output.Flush(true); }
+                        File.Move(tmp,dest);
+                    }
+                    using (var check=File.OpenRead(dest)) if (Hash(check)!=id) throw new IOException("Backup verification failed: "+path);
+                    return id;
+                }
+            } catch (FileNotFoundException) { if (File.Exists(path)) throw; return null; }
+              catch (DirectoryNotFoundException) { if (File.Exists(path)) throw; return null; }
+        }
+        static void Replace(string source,string target,string expected)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            string temp=target+"."+Guid.NewGuid().ToString("N")+".tmp";
+            try {
+                File.Copy(source,temp);
+                using (var check=File.OpenRead(temp)) if (Hash(check)!=expected) throw new IOException("File verification failed: "+target);
+                if (File.Exists(target)) File.Replace(temp,target,null);
+                else File.Move(temp,target);
+            } finally { if (File.Exists(temp)) File.Delete(temp); }
+        }
+        void Put(string relative,string id)
+        {
+            var path=Resolve(root,relative);
+            if (id==null) File.Delete(path);
+            else Replace(Blob(id),path,id);
+        }
+
+        void Recover()
+        {
+            if (!File.Exists(pending)) return;
+            var undo=Read(pending);
+            if (undo.Revision!=ReadRevision()) {
+                foreach (var item in undo.Files) {
+                    var current=Capture(Resolve(root,item.Relative));
+                    if (current==item.Original) continue;
+                    if (current!=item.Layers[0].Blob) throw new IOException("File changed during recovery: "+item.Relative);
+                    Put(item.Relative,item.Original);
+                }
+            }
+            File.Delete(pending);
+        }
+        string ReadRevision() { return File.Exists(index) ? Read(index).Revision : null; }
+
+        static string Key(FileSystemEntity item)
+        {
+            return (item.GetType().Name+"|"+item.Game.Name+"|"+item.Name).ToUpperInvariant();
+        }
+        static IEnumerable<string> Walk(string dir)
+        {
+            RejectLink(dir);
+            foreach (var file in Directory.GetFiles(dir)) { RejectLink(file); yield return file; }
+            foreach (var sub in Directory.GetDirectories(dir))
+                foreach (var file in Walk(sub)) yield return file;
+        }
+
+        void Include(FileSystemEntity item, Dictionary<string,FileLayer> wanted,bool direct)
+        {
+            string folder=item.Directory.FullName;
+            if (Below(folder,root) || Below(root,folder)) throw new IOException("Keep the library separate from the game.");
+            foreach (var file in Walk(folder)) {
+                string relative=file.Substring(folder.TrimEnd('\\').Length+1);
+                var target=Resolve(root,relative);
+                if (Match.Equals(target,Path.GetFullPath(item.Game.ExecutablePath))) throw new IOException("Cannot replace the game executable.");
+                wanted[relative]=new FileLayer { Blob=Capture(file) ?? throw new IOException("Missing source: "+file), Direct=direct };
+            }
+        }
+
+        void Apply(FileSystemEntity item,bool enable)
+        {
+            string key=Key(item);
+            var wanted=new Dictionary<string,FileLayer>(Match);
+            if (enable) {
+                Include(item,wanted,true);
+                var preset=item as Preset;
+                if (preset!=null && preset.Binary!=null) Include(preset.Binary,wanted,false);
+                if (preset!=null && preset.IsGlobalENBLocalEnabled && preset.Game.GlobalENBLocalFile.Exists)
+                    wanted[preset.Game.GlobalENBLocalFile.Name]=new FileLayer { Blob=Capture(preset.Game.GlobalENBLocalFile.FullName) ?? throw new IOException("Missing global INI") };
+            }
+            if (!enable && !state.Enabled.Contains(key)) throw new IOException("No original backup for this older installation. No game files were changed.");
+            var undo=new FileLedger { Revision=Guid.NewGuid().ToString("N") };
+            var paths=state.Files.Where(x=>x.Layers.Any(l=>l.Owner==key)).Select(x=>x.Relative).Union(wanted.Keys,Match).ToArray();
+            foreach (var relative in paths) {
+                string current=Capture(Resolve(root,relative));
+                var entry=state.Files.FirstOrDefault(x=>Match.Equals(x.Relative,relative));
+                if (entry==null) {
+                    entry=new ManagedPath { Relative=relative, Original=current };
+                    state.Files.Add(entry);
+                }
+                var top=entry.Layers.LastOrDefault();
+                if (top!=null && top.Owner!=key) top.Blob=current;
+                var previous=entry.Layers.FindIndex(l=>l.Owner==key);
+                if (previous>=0) entry.Layers.RemoveAt(previous);
+                FileLayer layer;
+                if (wanted.TryGetValue(relative,out layer)) {
+                    layer.Owner=key;
+                    if (previous<0) entry.Layers.Add(layer); else entry.Layers.Insert(previous,layer);
+                }
+                string next=entry.Layers.Count==0 ? entry.Original : entry.Layers.Last().Blob;
+                if (entry.Layers.Count==0) state.Files.Remove(entry);
+                if (next!=current) {
+                    var change=new ManagedPath { Relative=relative, Original=current };
+                    change.Layers.Add(new FileLayer { Blob=next });
+                    undo.Files.Add(change);
+                }
+            }
+            if (!state.Known.Contains(key)) state.Known.Add(key);
+            state.Enabled.Remove(key);
+            if (enable) state.Enabled.Add(key);
+            state.Revision=undo.Revision;
+            Save(pending,undo);
+            try {
+                foreach (var change in undo.Files) {
+                    if (Capture(Resolve(root,change.Relative))!=change.Original) throw new IOException("File changed: "+change.Relative);
+                    Put(change.Relative,change.Layers[0].Blob);
+                }
+                Save(index,state);
+            } catch { Recover(); throw; }
+            File.Delete(pending);
+        }
+
+        public static void Reconcile(Game game,IEnumerable<FileSystemEntity> items)
+        {
+            if (game==null || !game.ExecutableDirectory.Exists || !Directory.Exists(Storage(game))) return;
+            using (var session=new Deployment(game))
+                foreach (var item in items)
+                    if (session.state.Known.Contains(Key(item))) item.IsEnabled=session.state.Enabled.Contains(Key(item));
+        }
+
+        public static void RequireInactive(Game game)
+        {
+            if (!Directory.Exists(Storage(game))) return;
+            using (var session=new Deployment(game))
+                if (session.state.Enabled.Count>0) throw new IOException("Disable active files before editing or deleting this game.");
+        }
+
+        public static void Set(FileSystemEntity item,bool enable)
+        {
+            using (var session=new Deployment(item.Game)) session.Apply(item,enable);
+        }
+        public static void Sync(FileSystemEntity item)
+        {
+            using (var session=new Deployment(item.Game)) {
+                int count=0;
+                foreach (var entry in session.state.Files) {
+                    var layer=entry.Layers.Last();
+                    if (layer.Owner!=Key(item) || !layer.Direct) continue;
+                    var dest=Resolve(item.Directory.FullName,entry.Relative);
+                    var id=session.Capture(Resolve(session.root,entry.Relative));
+                    if (id==null) continue;
+                    Replace(session.Blob(id),dest,id);
+                    count++;
+                }
+                if (count==0) throw new IOException("No active files belong to this item.");
+            }
+        }
+    }
+}

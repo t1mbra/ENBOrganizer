@@ -12,20 +12,19 @@
                 <CheckBox Name="Minimise" Content="Start minimised" Margin="0,6"/>
                 <CheckBox Name="ToTray" Content="Close to system tray" Margin="0,6"/>
                 <TextBlock Text="Library folders" FontWeight="SemiBold" FontSize="21" Margin="0,18,0,4"/>
-                <TextBlock Text="Choose a parent folder for each library. Files are copied into dedicated subfolders. Originals stay in place." Foreground="#C3CBD5" TextWrapping="Wrap" Margin="0,0,0,8"/>
                 <TextBlock Text="Games" Foreground="#72C6FF" Margin="0,6,0,2"/>
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Browse" Tag="Games" Click="Browse" Style="{StaticResource Action}"/>
+                    <Button DockPanel.Dock="Right" Content="&#xE8DA;" ToolTip="Select an empty folder" Tag="Games" Click="Browse" Style="{StaticResource GlyphAction}"/>
                     <TextBox Name="Games" IsReadOnly="True" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                 </DockPanel>
                 <TextBlock Text="Binaries" Foreground="#72C6FF" Margin="0,6,0,2"/>
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Browse" Tag="Binaries" Click="Browse" Style="{StaticResource Action}"/>
+                    <Button DockPanel.Dock="Right" Content="&#xE8DA;" ToolTip="Select an empty folder" Tag="Binaries" Click="Browse" Style="{StaticResource GlyphAction}"/>
                     <TextBox Name="Binaries" IsReadOnly="True" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                 </DockPanel>
                 <TextBlock Text="Presets" Foreground="#72C6FF" Margin="0,6,0,2"/>
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Browse" Tag="Presets" Click="Browse" Style="{StaticResource Action}"/>
+                    <Button DockPanel.Dock="Right" Content="&#xE8DA;" ToolTip="Select an empty folder" Tag="Presets" Click="Browse" Style="{StaticResource GlyphAction}"/>
                     <TextBox Name="Presets" IsReadOnly="True" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                 </DockPanel>
             </StackPanel>

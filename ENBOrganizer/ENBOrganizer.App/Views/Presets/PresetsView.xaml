@@ -13,19 +13,21 @@
     <materialDesign:DialogHost Identifier="PresetNameDialog">
     <DockPanel Margin="32,28,32,12">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
-            <Button DockPanel.Dock="Right" Style="{StaticResource AddAction}" Content="＋  Add preset" Name="AddButton" Click="AddButton_Click"/>
+            <Button DockPanel.Dock="Right" Style="{StaticResource Plus}" ToolTip="Add preset" Name="AddButton" Click="AddButton_Click"/>
+            <Button DockPanel.Dock="Right" Style="{StaticResource GlyphAction}" Content="&#xE7E8;" ToolTip="Disable all" Command="{Binding DisableAllCommand}" Margin="0,0,8,0"/>
+            <Button DockPanel.Dock="Right" Style="{StaticResource GlyphAction}" Content="&#xE9E9;" ToolTip="Global enblocal.ini" Command="{Binding AddGlobalEnbLocalCommand}"/>
             <TextBlock Text="Presets" FontSize="30" FontWeight="SemiBold"/>
         </DockPanel>
         <Popup Name="AddPopup" StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=AddButton}" VerticalOffset="5">
             <Border Width="328" Background="#22252B" BorderBrush="#464D56" BorderThickness="1" CornerRadius="9" Padding="8">
                 <StackPanel KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="PopupKey">
-                    <TextBlock Text="Add preset" Margin="12,8,0,10" Foreground="#F6F7F9" FontSize="17" FontWeight="SemiBold"/>
+                    <TextBlock Text="Presets" Margin="12,8,0,10" Foreground="#F6F7F9" FontSize="17" FontWeight="SemiBold"/>
                     <Button Name="FirstOption" Style="{StaticResource Action}" Height="64" Margin="0,2" Padding="0" Background="#292D34" Command="{Binding OpenAddDialogCommand}" Click="Button_Click">
                         <DockPanel Width="286">
                             <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#72C6FF" Width="36" VerticalAlignment="Center" FontSize="19" Text="&#xE8DA;"/>
                             <StackPanel>
                                 <TextBlock Text="Folder or archive" FontWeight="SemiBold"/>
-                                <TextBlock Text="Choose a folder or ZIP file" Foreground="#C3CBD5" FontSize="12" Margin="0,4,0,0"/>
+                                
                             </StackPanel>
                         </DockPanel>
                     </Button>
@@ -34,7 +36,7 @@
                             <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#72C6FF" Width="36" VerticalAlignment="Center" FontSize="19" Text="&#xE896;"/>
                             <StackPanel>
                                 <TextBlock Text="Installed files" FontWeight="SemiBold"/>
-                                <TextBlock Text="Import ENB files from the game folder" Foreground="#C3CBD5" FontSize="12" Margin="0,4,0,0"/>
+                                
                             </StackPanel>
                         </DockPanel>
                     </Button>
@@ -43,18 +45,14 @@
                             <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#72C6FF" Width="36" VerticalAlignment="Center" FontSize="19" Text="&#xE9E9;"/>
                             <StackPanel>
                                 <TextBlock Text="ENBoost" FontWeight="SemiBold"/>
-                                <TextBlock Text="Create an ENBoost preset" Foreground="#C3CBD5" FontSize="12" Margin="0,4,0,0"/>
+                                
                             </StackPanel>
                         </DockPanel>
                     </Button>
                 </StackPanel>
             </Border>
         </Popup>
-        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-            <Button Style="{StaticResource Action}" Margin="0,0,8,4" Content="Sync" Command="{Binding SyncEnabledPresetsCommand}" ToolTip="Save in-game changes to active presets"/>
-            <Button Style="{StaticResource Action}" Margin="0,0,8,4" Content="Global enblocal.ini" Command="{Binding AddGlobalEnbLocalCommand}"/>
-            <Button Style="{StaticResource Action}" Content="Disable all" Command="{Binding DisableAllCommand}" ToolTip="Remove all enabled preset files from the game folder"/>
-        </WrapPanel>
+        
         <Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl ItemsSource="{Binding Models}">
@@ -65,6 +63,7 @@
                                     <views:RowGrip DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Action}" Background="Transparent" Padding="0" MinWidth="28" Margin="0,0,10,0"/>
                                     <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="Enable preset" AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}" Command="{Binding DataContext.ChangeStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                     <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="8,0,0,0">
+                                        <Button Style="{StaticResource GlyphAction}" Content="&#xE895;" ToolTip="Sync this item from the game" ToolTipService.ShowOnDisabled="True" Command="{Binding DataContext.SyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Edit" Content="&#xE70F;" Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="View files" Command="{Binding DataContext.ViewFilesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                             <Path Stroke="#DAE1EA" StrokeLineJoin="Round" StrokeThickness="1.25" Data="M1,3 L6,3 8,5 15,5 15,14 1,14 Z M1,7 L15,7"/>
@@ -74,18 +73,11 @@
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Delete preset" Content="&#xE74D;" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Foreground="#FFAAA9"/>
                                     </StackPanel>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding Name}" TextWrapping="Wrap"/>
-                                        <TextBlock Margin="0,3,0,0">
-                                            <TextBlock.Style><Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="Disabled"/><Setter Property="Foreground" Value="#BBC4D1"/>
-                                                <Style.Triggers><DataTrigger Binding="{Binding IsEnabled}" Value="True">
-                                                    <Setter Property="Text" Value="Enabled"/><Setter Property="Foreground" Value="#74C6FF"/>
-                                                </DataTrigger></Style.Triggers>
-                                            </Style></TextBlock.Style>
-                                        </TextBlock>
+                                        <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding Name}" TextWrapping="Wrap" ToolTip="{Binding Description}"/>
+                                        
                                         <TextBlock Text="{Binding Binary.Name, StringFormat='Binary: {0}'}" Foreground="#C3CBD5" TextWrapping="Wrap"/>
-                                        <TextBlock Style="{StaticResource CollapsibleTextBlock}" Text="{Binding Description}" TextWrapping="Wrap" Foreground="#C3CBD5"/>
-                                        <CheckBox Content="Global enblocal.ini" Margin="0,8,0,4" IsChecked="{Binding IsGlobalENBLocalEnabled, Mode=OneWay}" Command="{Binding DataContext.SwitchGlobalENBLocalCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <TextBlock Style="{StaticResource CollapsibleTextBlock}" Text="{Binding Description}" Visibility="Collapsed" TextWrapping="Wrap" Foreground="#C3CBD5"/>
+                                        <CheckBox ToolTip="Use global enblocal.ini" Content="enblocal.ini" Margin="0,8,0,4" IsChecked="{Binding IsGlobalENBLocalEnabled, Mode=OneWay}" Command="{Binding DataContext.SwitchGlobalENBLocalCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <Image Source="{Binding ImagePath}" HorizontalAlignment="Left" MaxHeight="128" Stretch="Uniform"/>
                                     </StackPanel>
                                 </DockPanel>
@@ -98,10 +90,10 @@
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">
                         <Setter Property="Visibility" Value="Collapsed"/>
-                        <Setter Property="Text" Value="No presets yet. Choose Add preset to get started."/>
+                        <Setter Property="Text" Value="No presets"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Models.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                            <DataTrigger Binding="{Binding SettingsService.CurrentGame}" Value="{x:Null}"><Setter Property="Text" Value="Select a game on Dashboard to manage presets."/></DataTrigger>
+                            <DataTrigger Binding="{Binding SettingsService.CurrentGame}" Value="{x:Null}"><Setter Property="Text" Value="No game"/></DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </TextBlock.Style>

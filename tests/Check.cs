@@ -8,6 +8,70 @@ using System.Windows.Threading;
 using ENBOrganizer.App;
 
 class Check {
+    static void Expect(string file,string expected) {
+        if (File.ReadAllText(file)!=expected) throw new Exception("Wrong bytes: "+file);
+    }
+
+    static void TestFiles() {
+        var root=Path.GetFullPath("MockGame");
+        Directory.CreateDirectory(Path.Combine(root,"effects"));
+        var game=new ENBOrganizer.Domain.Entities.Game("Fixture",Path.Combine(root,"mock.exe"));
+        var binary=new ENBOrganizer.Domain.Entities.Binary("Runtime",game);
+        var preset=new ENBOrganizer.Domain.Entities.Preset("Light",game);
+        var other=new ENBOrganizer.Domain.Entities.Preset("Other",game);
+        binary.Directory.Create();
+        preset.Directory.Create();
+        other.Directory.Create();
+        string file=Path.Combine(root,"shared.ini"), source=Path.Combine(binary.Directory.FullName,"shared.ini");
+        string presetFile=Path.Combine(preset.Directory.FullName,"shared.ini");
+        File.WriteAllText(file,"original");
+        File.WriteAllText(source,"binary");
+        File.WriteAllText(presetFile,"preset");
+        File.WriteAllText(Path.Combine(root,"effects","mine.ini"),"untouched");
+        Directory.CreateDirectory(Path.Combine(preset.Directory.FullName,"effects"));
+        File.WriteAllText(Path.Combine(preset.Directory.FullName,"effects","new.fx"),"effect");
+        binary.ChangeState();
+        Expect(file,"binary");
+        File.WriteAllText(file,"binary tweak");
+        binary.Sync();
+        Expect(source,"binary tweak");
+        preset.ChangeState();
+        Expect(file,"preset");
+        File.WriteAllText(file,"preset tweak");
+        preset.Sync();
+        Expect(presetFile,"preset tweak");
+        Expect(source,"binary tweak");
+        preset.ChangeState();
+        Expect(file,"binary tweak");
+        Expect(Path.Combine(root,"effects","mine.ini"),"untouched");
+        if (File.Exists(Path.Combine(root,"effects","new.fx"))) throw new Exception("Orphan file");
+        binary.ChangeState();
+        Expect(file,"original");
+        binary.ChangeState();
+        preset.ChangeState();
+        binary.ChangeState();
+        Expect(file,"preset tweak");
+        var reloaded=new ENBOrganizer.Domain.Entities.Preset("Light",game);
+        ENBOrganizer.Domain.Deployment.Reconcile(game,new[]{reloaded});
+        if (!reloaded.IsEnabled) throw new Exception("Lost deployment");
+        reloaded.ChangeState();
+        Expect(file,"original");
+        other.Binary=binary;
+        other.ChangeState();
+        Expect(file,"binary tweak");
+        other.ChangeState();
+        Expect(file,"original");
+        File.WriteAllText(Path.Combine(root,"busy.ini"),"locked");
+        File.WriteAllText(Path.Combine(binary.Directory.FullName,"busy.ini"),"overwrite");
+        using (var locked=File.Open(Path.Combine(root,"busy.ini"),FileMode.Open,FileAccess.ReadWrite,FileShare.None)) {
+            try { binary.ChangeState(); throw new Exception("Unexpected enable"); }
+            catch(IOException) {}
+        }
+        Expect(file,"original");
+        Expect(Path.Combine(root,"busy.ini"),"locked");
+        Console.WriteLine("Passed deployment, sync, overlapping owners, linked binary, reload and locked target");
+    }
+
     [STAThread]
     static int Main() {
         try {
@@ -96,10 +160,12 @@ class Check {
             var marker = Path.Combine(trial.BinariesDirectory.FullName,"test.txt");
             File.WriteAllText(marker,"sample");
             var target = new Options { Games=Path.GetFullPath("Games"), Binaries=Path.GetFullPath("TestBinaries") };
+            Directory.CreateDirectory(target.Binaries);
             Preferences.CopyLibraries(target,new[]{trial});
             if (!File.Exists(marker) || File.ReadAllText(Path.Combine(target.Binaries,trial.Name,"test.txt"))!="sample") throw new Exception("Copy failed");
             try { Preferences.CopyLibraries(target,new[]{trial}); throw new Exception("Unexpected overwrite"); }
             catch(IOException) { Console.WriteLine("Copy verified, repeat blocked"); }
+            TestFiles();
             window.Close();
             return 0;
         } catch(Exception ex) { Console.Error.WriteLine(ex); return 1; }

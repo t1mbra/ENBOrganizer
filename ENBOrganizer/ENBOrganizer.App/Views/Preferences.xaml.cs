@@ -65,10 +65,10 @@ namespace ENBOrganizer.App
         private void Browse(object sender, RoutedEventArgs e)
         {
             var name = (string)((Button)sender).Tag;
-            using (var picker = new System.Windows.Forms.FolderBrowserDialog { Description = "Choose a parent folder for ENB Organizer " + name })
+            using (var picker = new System.Windows.Forms.FolderBrowserDialog { Description = "Choose the exact folder for " + name })
             {
                 if (picker.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                    ((TextBox)FindName(name)).Text = Path.Combine(picker.SelectedPath, "ENB Organizer " + name);
+                    ((TextBox)FindName(name)).Text = picker.SelectedPath;
             }
         }
 
@@ -98,8 +98,8 @@ namespace ENBOrganizer.App
                 if (string.Equals(target, old[i], StringComparison.OrdinalIgnoreCase)) continue;
                 if (old.Concat(targets).Any(x => x != null && x != target && (Inside(target,x) || Inside(x,target))))
                     throw new IOException("Choose separate, non-nested library folders.");
-                if (Directory.Exists(target) || File.Exists(target))
-                    throw new IOException("Destination already exists. Choose another parent folder: " + target);
+                if (targets.Count(t => String.Equals(t,target,StringComparison.OrdinalIgnoreCase)) > 1 || (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any()) || File.Exists(target))
+                    throw new IOException("Choose a separate empty folder: " + target);
                 if (i == 0 && !Directory.Exists(old[0]) && games.Length > 0)
                     throw new IOException("The current game library is unavailable.");
                 if (i != 0 && games.Any(g => !(i == 1 ? g.BinariesDirectory : g.PresetsDirectory).Exists))
@@ -117,7 +117,12 @@ namespace ENBOrganizer.App
                     if (Path.GetFileName(game.Name) != game.Name || game.Name == ".." || game.Name == ".") throw new IOException("Invalid game folder");
                     CopyTree((i == 1 ? game.BinariesDirectory : game.PresetsDirectory).FullName, Path.Combine(stage,game.Name));
                 }
-                Directory.Move(stage,target);
+                if (Directory.Exists(target)) {
+                    if ((File.GetAttributes(target) & FileAttributes.ReparsePoint)!=0) throw new IOException("Linked destination.");
+                    foreach (var file in Directory.GetFiles(stage)) File.Move(file,Path.Combine(target,Path.GetFileName(file)));
+                    foreach (var child in Directory.GetDirectories(stage)) Directory.Move(child,Path.Combine(target,Path.GetFileName(child)));
+                    Directory.Delete(stage);
+                } else Directory.Move(stage,target);
             }
         }
 

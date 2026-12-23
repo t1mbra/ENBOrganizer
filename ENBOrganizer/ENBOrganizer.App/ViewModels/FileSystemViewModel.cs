@@ -15,6 +15,7 @@ namespace ENBOrganizer.App.ViewModels
         protected new FileSystemService<TEntity> DataService { get { return (FileSystemService<TEntity>)base.DataService; } }
         protected abstract string DialogHostName { get; }
 
+        public ICommand SyncCommand { get; set; }
         public ICommand ViewFilesCommand { get; set; }
         public ICommand ChangeStateCommand { get; set; }
         public ICommand DisableAllCommand { get; set; }
@@ -22,10 +23,17 @@ namespace ENBOrganizer.App.ViewModels
 
         public FileSystemViewModel(DataService<TEntity> dataService) : base(dataService)
         {
+            SyncCommand = new RelayCommand<TEntity>(item => {
+                try { item.Sync(); _dialogService.ShowInfoDialog(item.Name + " synced."); }
+                catch (Exception ex) { _dialogService.ShowErrorDialog(ex.Message); }
+            }, item => item != null && item.IsEnabled);
             ViewFilesCommand = new RelayCommand<TEntity>(entity => Process.Start(entity.Directory.FullName));
             ChangeStateCommand = new RelayCommand<TEntity>(OnStateChanged);
             DisableAllCommand = new RelayCommand(DisableAll, CanDisableAll);
-            EditCommand = new RelayCommand<TEntity>(Edit);
+            EditCommand = new RelayCommand<TEntity>(item => {
+                if (item.IsEnabled) _dialogService.ShowInfoDialog("Disable this item before editing.");
+                else Edit(item);
+            });
 
             SettingsService.PropertyChanged += Default_PropertyChanged;
         }
@@ -76,7 +84,10 @@ namespace ENBOrganizer.App.ViewModels
         protected override void PopulateModels()
         {
             Models.Clear();
-            Models.AddAll(DataService.GetByGame(SettingsService.CurrentGame));
+            var items = DataService.GetByGame(SettingsService.CurrentGame);
+            try { ENBOrganizer.Domain.Deployment.Reconcile(SettingsService.CurrentGame,items); }
+            catch (Exception ex) { _dialogService.ShowErrorDialog(ex.Message); }
+            Models.AddAll(items);
         }
     }
 }

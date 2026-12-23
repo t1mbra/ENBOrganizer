@@ -35,28 +35,9 @@ namespace ENBOrganizer.Domain.Entities
             Game = game;
         }
 
-        public virtual void Enable()
-        {
-            Directory.CopyTo(Game.ExecutableDirectory.FullName);
-        }
-
-        public virtual void Disable()
-        {
-            foreach (FileSystemInfo fileSystemInfo in Directory.GetFileSystemInfos())
-            {
-                if (FileSystemNames.EssentialNames.Any(name => name.EqualsIgnoreCase(fileSystemInfo.Name)) || !fileSystemInfo.Exists)
-                    continue;
-
-                string installedPath = Path.Combine(Game.ExecutableDirectory.FullName, fileSystemInfo.Name);
-
-                DirectoryInfo directory = new DirectoryInfo(installedPath);
-
-                if (directory.Exists)
-                    directory.DeleteRecursive();
-                else if (File.Exists(installedPath))
-                    File.Delete(installedPath);
-            }
-        }
+        public void Enable() { Deployment.Set(this,true); }
+        public void Disable() { Deployment.Set(this,false); }
+        public void Sync() { Deployment.Sync(this); }
 
         public void ChangeState()
         {

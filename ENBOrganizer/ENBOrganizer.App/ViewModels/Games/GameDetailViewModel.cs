@@ -89,6 +89,7 @@ namespace ENBOrganizer.App.ViewModels.Games
             if (!ShouldEdit(newGame))
                 return;
 
+            ENBOrganizer.Domain.Deployment.RequireInactive(_existingGame);
             bool updateCurrentGame = _settingsService.CurrentGame.Equals(_existingGame);
 
             if (!_existingGame.Name.EqualsIgnoreCase(newGame.Name))

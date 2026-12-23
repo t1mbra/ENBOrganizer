@@ -92,6 +92,14 @@
                 <Setter Property="Foreground" Value="#0B2237"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
             </Style>
+            <Style x:Key="Plus" TargetType="Button" BasedOn="{StaticResource GlyphAction}">
+                <Setter Property="Content" Value="&#xE710;"/>
+                <Setter Property="Background" Value="#164772"/>
+                <Setter Property="Foreground" Value="#93D5FF"/>
+                <Setter Property="FontSize" Value="20"/>
+                <Setter Property="Width" Value="40"/>
+                <Setter Property="Height" Value="40"/>
+            </Style>
             <Style x:Key="LibraryRow" TargetType="Border">
                 <Setter Property="Background" Value="#25282E"/>
                 <Setter Property="Padding" Value="14,12"/>

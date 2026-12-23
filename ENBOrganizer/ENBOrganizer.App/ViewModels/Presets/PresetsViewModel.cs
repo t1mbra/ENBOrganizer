@@ -16,7 +16,6 @@ namespace ENBOrganizer.App.ViewModels.Presets
         protected override string DialogHostName { get { return "PresetNameDialog"; } }
 
         public ICommand ImportInstalledFilesCommand { get; set; }
-        public ICommand SyncEnabledPresetsCommand { get; set; }
         public ICommand ChangeImageCommand { get; set; }
         public ICommand ClearImageCommand { get; set; }
         public ICommand AddGlobalEnbLocalCommand { get; set; }
@@ -27,7 +26,6 @@ namespace ENBOrganizer.App.ViewModels.Presets
             : base(presetService)
         {
             ImportInstalledFilesCommand = new RelayCommand(ImportInstalledFiles, CanAdd);
-            SyncEnabledPresetsCommand = new RelayCommand(SyncEnabledPresets, () => Models.Any(preset => preset.IsEnabled));
             ChangeImageCommand = new RelayCommand<Preset>(ChangeImage);
             ClearImageCommand = new RelayCommand<Preset>(ClearImage);
             AddGlobalEnbLocalCommand = new RelayCommand(() => _dialogService.ShowDialog(DialogName.GlobalEnbLocal), CanAdd);
@@ -52,20 +50,6 @@ namespace ENBOrganizer.App.ViewModels.Presets
                 _dialogService.ShowErrorDialog("Your preset is now set up to use the global enblocal.ini file, but there was an " +
                     "error trying to re-enable the preset. You may need to disable and then enable the preset for changes to take effect."
                     + Environment.NewLine + Environment.NewLine + exception.Message);
-            }
-        }
-
-        private void SyncEnabledPresets()
-        {
-            try
-            {
-                DataService.SyncEnabledPresets();
-
-                _dialogService.ShowInfoDialog("Preset(s) refreshed successfully.");
-            }
-            catch (Exception exception)
-            {
-                _dialogService.ShowErrorDialog("Error syncing presets." + Environment.NewLine + exception.Message);
             }
         }
 
@@ -98,7 +82,7 @@ namespace ENBOrganizer.App.ViewModels.Presets
 
             try
             {
-                DataService.ImportInstalledFiles(new Preset(name, SettingsService.CurrentGame) { IsEnabled = true });
+                DataService.ImportInstalledFiles(new Preset(name, SettingsService.CurrentGame));
             }
             catch (DuplicateEntityException)
             {

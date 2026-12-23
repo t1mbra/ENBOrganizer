@@ -21,6 +21,8 @@ namespace ENBOrganizer.App
 
             _settingsService = SimpleIoc.Default.GetInstance<SettingsService>();
 
+            var available = ((ViewModelLocator)FindResource("ViewModelLocator")).GamesViewModel.Models;
+            if (available.Count == 1 && !available[0].Equals(_settingsService.CurrentGame)) _settingsService.CurrentGame = available[0];
             _settingsService.LoadWindowPosition(this);
             Loaded += (s, e) => {
                 ConfigureTray();
@@ -48,18 +50,18 @@ namespace ENBOrganizer.App
         private void SelectGame(object sender, RoutedEventArgs e)
         {
             var games = ((ViewModelLocator)FindResource("ViewModelLocator")).GamesViewModel.Models;
-            if (games.Count == 0) return;
+            if (games.Count <= 1) return;
             var anchor = (Button)sender;
             var panel = new StackPanel();
             var menu = new System.Windows.Controls.Primitives.Popup {
                 PlacementTarget = anchor, StaysOpen = false,
                 Placement = anchor == CurrentGameButton ? System.Windows.Controls.Primitives.PlacementMode.Top : System.Windows.Controls.Primitives.PlacementMode.Bottom,
                 Child = new Border { Background = System.Windows.Media.Brushes.Black, Padding = new Thickness(1),
-                    Child = new ScrollViewer { Width = 294, MaxHeight = 310, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = panel } }
+                    Child = new ScrollViewer { Width = 208, MaxHeight = 310, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = panel } }
             };
             foreach (var game in games)
             {
-                var row = new Button { Style = (Style)FindResource("Action"), Height = 50, Content = game.Name, ToolTip = game.ExecutablePath };
+                var row = new Button { Style = (Style)FindResource("Action"), Height = 44, Content = new TextBlock { Text=game.Name, Width=146, TextTrimming=TextTrimming.CharacterEllipsis }, ToolTip = game.Name };
                 row.Click += (s, args) => { _settingsService.CurrentGame = game; menu.IsOpen = false; anchor.Focus(); };
                 panel.Children.Add(row);
             }

@@ -13,7 +13,7 @@
     
     <DockPanel Margin="32,28,32,12">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
-            <Button DockPanel.Dock="Right" Style="{StaticResource AddAction}" Content="＋  Add game" Command="{Binding OpenAddDialogCommand}"/>
+            <Button DockPanel.Dock="Right" Style="{StaticResource Plus}" ToolTip="Add game" Command="{Binding OpenAddDialogCommand}"/>
             <TextBlock Text="Games" FontSize="30" FontWeight="SemiBold"/>
         </DockPanel>
         
@@ -55,7 +55,7 @@
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">
                         <Setter Property="Visibility" Value="Collapsed"/>
-                        <Setter Property="Text" Value="No games yet. Choose Add game to get started."/>
+                        <Setter Property="Text" Value="No games"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Models.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
                             

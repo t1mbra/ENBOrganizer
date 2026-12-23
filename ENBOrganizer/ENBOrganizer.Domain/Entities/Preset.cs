@@ -65,26 +65,5 @@ namespace ENBOrganizer.Domain.Entities
 
         public Preset(string name, Game game) : base(name, game) { }
 
-        public override void Enable()
-        {
-            base.Enable();
-
-            if (Binary != null)
-                Binary.Enable();
-
-            if (IsGlobalENBLocalEnabled)
-                Game.EnableGlobalENBLocal();                
-        }
-
-        public override void Disable()
-        {
-            base.Disable();
-
-            if (Binary != null)
-                Binary.Disable();
-
-            if (IsGlobalENBLocalEnabled)
-                Game.DisableGlobalENBLocal();
-        }
     }
 }

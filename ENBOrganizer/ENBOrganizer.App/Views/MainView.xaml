@@ -86,14 +86,15 @@
             </DockPanel>
             <DockPanel Name="Rail" DockPanel.Dock="Left" Background="#202226" Width="218">
                 <DockPanel DockPanel.Dock="Bottom" Margin="6,6">
-                    <Button Name="Expand" Style="{StaticResource GlyphAction}" Click="ResizeSidebar" DockPanel.Dock="Right"
+                    <Button Name="Expand" HorizontalAlignment="Right" Style="{StaticResource GlyphAction}" Click="ResizeSidebar" DockPanel.Dock="Right"
                             ToolTip="Collapse sidebar" Content="&#xE76B;" Width="48"/>
-                    <TextBlock Text="Collapse sidebar" Margin="12,0" VerticalAlignment="Center" Foreground="#C3CBD5" Visibility="{Binding NavigationLabels}"/>
+
                 </DockPanel>
                 <Button Name="CurrentGameButton" DockPanel.Dock="Bottom" Padding="0" Height="56" Margin="6,0" Click="SelectGame" ToolTip="{Binding SettingsService.CurrentGame.Name}">
                     <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Action}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding SettingsService.CurrentGame}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            <DataTrigger Binding="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.Models.Count}" Value="1"><Setter Property="IsHitTestVisible" Value="False"/><Setter Property="Focusable" Value="False"/><Setter Property="Background" Value="Transparent"/></DataTrigger>
                             <DataTrigger Binding="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.Models.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                         </Style.Triggers>
                     </Style></Button.Style>
@@ -164,16 +165,18 @@
                                 <TextBlock Text="Dashboard" FontSize="30" FontWeight="SemiBold" Margin="0,0,0,24"/>
                                 <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="Selected game" Foreground="#72C6FF" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding DataContext.SettingsService.CurrentGame.Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue='Add or select a game', TargetNullValue='Add or select a game'}" FontSize="24" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                        <WrapPanel Margin="0,14,0,0">
-                                            <Button Style="{StaticResource AddAction}" Content="Add game" Command="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.OpenAddDialogCommand}"/>
-                                            <Button Margin="8,0,0,0" Click="SelectGame" Content="Choose game">
-                                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Action}"><Style.Triggers>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,-40">
+                                            <Button Click="SelectGame" ToolTip="Switch game" Content="&#xE8AB;" Margin="0,0,8,0">
+                                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource GlyphAction}"><Style.Triggers>
                                                     <DataTrigger Binding="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.Models.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.Models.Count}" Value="1"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                                 </Style.Triggers></Style></Button.Style>
                                             </Button>
-                                        </WrapPanel>
+                                            <Button Style="{StaticResource Plus}" ToolTip="Add game" Command="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.OpenAddDialogCommand}"/>
+                                        </StackPanel>
+                                        <TextBlock Margin="0,0,100,0" Text="Selected game" Foreground="#72C6FF" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding DataContext.SettingsService.CurrentGame.Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue='No game', TargetNullValue='No game'}" FontSize="24" Margin="0,6,100,0" TextWrapping="Wrap"/>
+                                        
                                     </StackPanel>
                                 </Border>
                                 <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">

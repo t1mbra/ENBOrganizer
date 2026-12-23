@@ -81,6 +81,7 @@ namespace ENBOrganizer.Domain.Services
 
         public override void Delete(Game game)
         {
+            Deployment.RequireInactive(game);
             _presetService.DeleteByGame(game);
             _binaryService.DeleteByGame(game);
 
