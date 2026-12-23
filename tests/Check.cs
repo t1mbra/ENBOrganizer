@@ -77,7 +77,9 @@ class Check {
             {
                 dynamic tab = vm.PageViewModels[page];
                 if(page==1) tab.Models.Add(new ENBOrganizer.Domain.Entities.Game("Second game", Path.GetFullPath("ENB Organizer.exe")));
-                var prop = ((object)tab).GetType().GetProperty("DataService", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Type basePage = ((object)tab).GetType();
+                while (!basePage.Name.StartsWith("PageViewModelBase")) basePage = basePage.BaseType;
+                var prop = basePage.GetProperty("DataService", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
                 dynamic service = prop.GetValue(tab,null);
                 service.Items.Clear();
                 foreach (var item in tab.Models) service.Items.Add(item);
