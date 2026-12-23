@@ -69,6 +69,24 @@ class Check {
         }
         Expect(file,"original");
         Expect(Path.Combine(root,"busy.ini"),"locked");
+        var vault=ENBOrganizer.Domain.Deployment.Storage(game);
+        var xml=new System.Xml.Serialization.XmlSerializer(typeof(ENBOrganizer.Domain.FileLedger));
+        ENBOrganizer.Domain.FileLedger ledger;
+        using (var stream=File.OpenRead(Path.Combine(vault,"manifest.xml")))
+            ledger=(ENBOrganizer.Domain.FileLedger)xml.Deserialize(stream);
+        var original=ledger.Originals.Find(x=>x.Relative=="shared.ini");
+        Expect(Path.Combine(vault,original.Original+".bin"),"original");
+        var undo=new ENBOrganizer.Domain.FileLedger { Revision="interrupted" };
+        var created=new ENBOrganizer.Domain.ManagedPath { Relative="interrupted.ini", Original=null };
+        created.Layers.Add(new ENBOrganizer.Domain.FileLayer { Blob=original.Original });
+        undo.Files.Add(created);
+        using (var stream=File.Create(Path.Combine(vault,"pending.xml"))) xml.Serialize(stream,undo);
+        var interrupted=Path.Combine(root,"interrupted.ini");
+        File.WriteAllText(interrupted,"original");
+        ENBOrganizer.Domain.Deployment.Reconcile(game,new[]{binary});
+        if(File.Exists(interrupted) || File.Exists(Path.Combine(vault,"pending.xml"))) throw new Exception("Recovery failed");
+        Expect(file,"original");
+        Console.WriteLine("Verified retained originals and interrupted transaction recovery");
         Console.WriteLine("Passed deployment, sync, overlapping owners, linked binary, reload and locked target");
     }
 

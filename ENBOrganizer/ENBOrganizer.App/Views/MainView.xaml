@@ -164,7 +164,19 @@
                             <StackPanel Margin="32" Loaded="DashboardLoaded">
                                 <TextBlock Text="Dashboard" FontSize="30" FontWeight="SemiBold" Margin="0,0,0,24"/>
                                 <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">
-                                    <StackPanel>
+                                    <DockPanel>
+                                        <Border Width="52" Height="52" CornerRadius="12" Background="#1E3851" Margin="0,0,16,0">
+                                            <Grid>
+                                                <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#93D5FF" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" Text="&#xE7FC;">
+                                                    <TextBlock.Style><Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding Source, ElementName=DashboardIcon}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                                    </Style></TextBlock.Style>
+                                                </TextBlock>
+                                                <Image Name="DashboardIcon" Width="40" Height="40" Source="{Binding DataContext.SettingsService.CurrentGame.ExecutablePath, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PathToIconConverter}}"/>
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,-40">
                                             <Button Click="SelectGame" ToolTip="Switch game" Content="&#xE8AB;" Margin="0,0,8,0">
                                                 <Button.Style><Style TargetType="Button" BasedOn="{StaticResource GlyphAction}"><Style.Triggers>
@@ -174,22 +186,44 @@
                                             </Button>
                                             <Button Style="{StaticResource Plus}" ToolTip="Add game" Command="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.OpenAddDialogCommand}"/>
                                         </StackPanel>
-                                        <TextBlock Margin="0,0,100,0" Text="Selected game" Foreground="#72C6FF" FontWeight="SemiBold"/>
+                                        <TextBlock Margin="0,0,100,0" Text="Game" Foreground="#72C6FF" FontWeight="SemiBold"/>
                                         <TextBlock Text="{Binding DataContext.SettingsService.CurrentGame.Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue='No game', TargetNullValue='No game'}" FontSize="24" Margin="0,6,100,0" TextWrapping="Wrap"/>
                                         
-                                    </StackPanel>
+                                    
+                                        </StackPanel>
+                                    </DockPanel>
                                 </Border>
                                 <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">
-                                    <StackPanel>
-                                        <TextBlock Text="Enabled binaries" Foreground="#72C6FF" FontWeight="SemiBold"/>
+                                    <DockPanel>
+                                        <Border Width="52" Height="52" CornerRadius="12" Background="#1E3851" Margin="0,0,16,0">
+                                            <Grid>
+                                                <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#93D5FF" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" Text="&#xE74C;">
+                                                </TextBlock>
+                                                
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Binaries" Foreground="#72C6FF" FontWeight="SemiBold"/>
                                         <TextBlock Name="EnabledBinaries" FontSize="18" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                    </StackPanel>
+                                    
+                                        </StackPanel>
+                                    </DockPanel>
                                 </Border>
                                 <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">
-                                    <StackPanel>
-                                        <TextBlock Text="Active ENB presets" Foreground="#72C6FF" FontWeight="SemiBold"/>
+                                    <DockPanel>
+                                        <Border Width="52" Height="52" CornerRadius="12" Background="#1E3851" Margin="0,0,16,0">
+                                            <Grid>
+                                                <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#93D5FF" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" Text="&#xE9E9;">
+                                                </TextBlock>
+                                                
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Presets" Foreground="#72C6FF" FontWeight="SemiBold"/>
                                         <TextBlock Name="EnabledPresets" FontSize="18" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                    </StackPanel>
+                                    
+                                        </StackPanel>
+                                    </DockPanel>
                                 </Border>
                             </StackPanel>
                         </ScrollViewer>

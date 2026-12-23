@@ -56,12 +56,19 @@ namespace ENBOrganizer.App
             var menu = new System.Windows.Controls.Primitives.Popup {
                 PlacementTarget = anchor, StaysOpen = false,
                 Placement = anchor == CurrentGameButton ? System.Windows.Controls.Primitives.PlacementMode.Top : System.Windows.Controls.Primitives.PlacementMode.Bottom,
-                Child = new Border { Background = System.Windows.Media.Brushes.Black, Padding = new Thickness(1),
-                    Child = new ScrollViewer { Width = 208, MaxHeight = 310, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = panel } }
+                Child = new Border { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(62,68,78)), Padding = new Thickness(1),
+                    Child = new ScrollViewer { Width = 204, MaxHeight = 310, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = panel } }
             };
             foreach (var game in games)
             {
                 var row = new Button { Style = (Style)FindResource("Action"), Height = 44, Content = new TextBlock { Text=game.Name, Width=146, TextTrimming=TextTrimming.CharacterEllipsis }, ToolTip = game.Name };
+                var line = new StackPanel { Orientation=Orientation.Horizontal, Width=168 };
+                var icon = new Image { Width=28, Height=28, Margin=new Thickness(0,0,10,0) };
+                icon.SetBinding(Image.SourceProperty, new System.Windows.Data.Binding("ExecutablePath") {
+                    Source=game, Converter=(System.Windows.Data.IValueConverter)FindResource("PathToIconConverter") });
+                line.Children.Add(icon);
+                line.Children.Add(new TextBlock { Text=game.Name, Width=126, VerticalAlignment=VerticalAlignment.Center, TextTrimming=TextTrimming.CharacterEllipsis });
+                row.Content=line;
                 row.Click += (s, args) => { _settingsService.CurrentGame = game; menu.IsOpen = false; anchor.Focus(); };
                 panel.Children.Add(row);
             }

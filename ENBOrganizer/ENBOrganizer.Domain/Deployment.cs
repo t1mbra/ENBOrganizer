@@ -23,6 +23,7 @@ namespace ENBOrganizer.Domain
     {
         public string Revision;
         public List<ManagedPath> Files = new List<ManagedPath>();
+        public List<ManagedPath> Originals = new List<ManagedPath>();
         public List<string> Known = new List<string>();
         public List<string> Enabled = new List<string>();
     }
@@ -199,6 +200,8 @@ namespace ENBOrganizer.Domain
                 if (entry==null) {
                     entry=new ManagedPath { Relative=relative, Original=current };
                     state.Files.Add(entry);
+                    if (current!=null && !state.Originals.Any(x=>Match.Equals(x.Relative,relative) && x.Original==current))
+                        state.Originals.Add(new ManagedPath { Relative=relative, Original=current });
                 }
                 var top=entry.Layers.LastOrDefault();
                 if (top!=null && top.Owner!=key) top.Blob=current;

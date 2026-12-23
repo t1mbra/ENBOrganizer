@@ -14,17 +14,23 @@
                 <TextBlock Text="Library folders" FontWeight="SemiBold" FontSize="21" Margin="0,18,0,4"/>
                 <TextBlock Text="Games" Foreground="#72C6FF" Margin="0,6,0,2"/>
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="&#xE8DA;" ToolTip="Select an empty folder" Tag="Games" Click="Browse" Style="{StaticResource GlyphAction}"/>
+                    <Button DockPanel.Dock="Right" ToolTip="Select an empty folder" Tag="Games" Click="Browse" Style="{StaticResource GlyphAction}">
+                        <Path Stroke="#93D5FF" StrokeThickness="1.4" StrokeLineJoin="Round" Data="M1,3 L6,3 8,5 17,5 17,15 1,15 Z M1,7 L17,7"/>
+                    </Button>
                     <TextBox Name="Games" IsReadOnly="True" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                 </DockPanel>
                 <TextBlock Text="Binaries" Foreground="#72C6FF" Margin="0,6,0,2"/>
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="&#xE8DA;" ToolTip="Select an empty folder" Tag="Binaries" Click="Browse" Style="{StaticResource GlyphAction}"/>
+                    <Button DockPanel.Dock="Right" ToolTip="Select an empty folder" Tag="Binaries" Click="Browse" Style="{StaticResource GlyphAction}">
+                        <Path Stroke="#93D5FF" StrokeThickness="1.4" StrokeLineJoin="Round" Data="M1,3 L6,3 8,5 17,5 17,15 1,15 Z M1,7 L17,7"/>
+                    </Button>
                     <TextBox Name="Binaries" IsReadOnly="True" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                 </DockPanel>
                 <TextBlock Text="Presets" Foreground="#72C6FF" Margin="0,6,0,2"/>
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="&#xE8DA;" ToolTip="Select an empty folder" Tag="Presets" Click="Browse" Style="{StaticResource GlyphAction}"/>
+                    <Button DockPanel.Dock="Right" ToolTip="Select an empty folder" Tag="Presets" Click="Browse" Style="{StaticResource GlyphAction}">
+                        <Path Stroke="#93D5FF" StrokeThickness="1.4" StrokeLineJoin="Round" Data="M1,3 L6,3 8,5 17,5 17,15 1,15 Z M1,7 L17,7"/>
+                    </Button>
                     <TextBox Name="Presets" IsReadOnly="True" VerticalAlignment="Center" Margin="0,0,12,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                 </DockPanel>
             </StackPanel>

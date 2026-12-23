@@ -88,20 +88,5 @@ namespace ENBOrganizer.Domain.Entities
             return Name.EqualsIgnoreCase(game.Name) && ExecutableDirectory.FullName.Equals(game.ExecutableDirectory.FullName);
         }
 
-        public void EnableGlobalENBLocal()
-        {
-            if (!GlobalENBLocalFile.Exists)
-                return;
-
-            GlobalENBLocalFile.CopyTo(Path.Combine(ExecutableDirectory.FullName, GlobalENBLocalFile.Name), true);
-        }
-
-        public void DisableGlobalENBLocal()
-        {
-            if (!EnabledGlobalENBLocalFile.Exists)
-                return;
-
-            EnabledGlobalENBLocalFile.Delete();
-        }
     }
 }
