@@ -11,7 +11,9 @@ using System.Windows.Input;
 
 namespace ENBOrganizer.App.ViewModels
 {
-    public abstract class PageViewModelBase<TEntity> : ViewModelBase, IPageViewModel where TEntity : EntityBase
+    public interface IReorderable { void MoveRow(int from, int to); }
+
+    public abstract class PageViewModelBase<TEntity> : ViewModelBase, IPageViewModel, IReorderable where TEntity : EntityBase
     {
         protected virtual DataService<TEntity> DataService { get; set; }
         protected readonly DialogService _dialogService;
@@ -39,6 +41,23 @@ namespace ENBOrganizer.App.ViewModels
             Models = new ObservableCollection<TEntity>();
 
             PopulateModels();
+        }
+
+        public void MoveRow(int from, int to)
+        {
+            if (from == to || from < 0 || to < 0 || from >= Models.Count || to >= Models.Count) return;
+            var all = DataService.Items;
+            var slots = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(Models, x => all.FindIndex(t => object.ReferenceEquals(t,x))));
+            if (System.Array.IndexOf(slots,-1) >= 0) return;
+            var before = new System.Collections.Generic.List<TEntity>(all);
+            var ordered = new System.Collections.Generic.List<TEntity>(Models);
+            ordered.RemoveAt(from);
+            ordered.Insert(to,Models[from]);
+            System.Array.Sort(slots);
+            for (int i=0; i<slots.Length; i++) all[slots[i]] = ordered[i];
+            try { DataService.SaveChanges(); }
+            catch { all.Clear(); all.AddRange(before); throw; }
+            Models.Move(from,to);
         }
 
         protected abstract bool CanAdd();

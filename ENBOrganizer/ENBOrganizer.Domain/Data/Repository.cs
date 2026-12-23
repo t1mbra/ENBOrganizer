@@ -53,11 +53,14 @@ namespace ENBOrganizer.Domain.Data
 
         public void SaveChanges()
         {
-            using (StreamWriter reader = File.CreateText(_fileName))
+            var temp = _fileName + "." + Guid.NewGuid().ToString("N");
+            using (StreamWriter reader = File.CreateText(temp))
             {
                 XmlSerializer serializer = new XmlSerializer(typeof(List<TEntity>));
                 serializer.Serialize(reader, _items.Value);
-            }  
+            }
+            if (File.Exists(_fileName)) File.Replace(temp, _fileName, null);
+            else File.Move(temp, _fileName);  
         }
     }
 }

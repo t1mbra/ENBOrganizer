@@ -10,6 +10,9 @@ namespace ENBOrganizer.Domain.Entities
     public class Game : EntityBase
 #pragma warning restore CS0659 // Type overrides Object.Equals(object o) but does not override Object.GetHashCode()
     {
+        public static string GamesRoot = FileSystemNames.Games;
+        public static string PresetsRoot, BinariesRoot;
+
         private string _executablePath;
 
         public string ExecutablePath
@@ -36,7 +39,7 @@ namespace ENBOrganizer.Domain.Entities
         {
             get
             {
-                string path = Path.Combine(FileSystemNames.Games, Name, FileSystemNames.Presets);
+                string path = string.IsNullOrEmpty(PresetsRoot) ? Path.Combine(GamesRoot, Name, FileSystemNames.Presets) : Path.Combine(PresetsRoot, Name);
                 return new DirectoryInfo(path); 
             }
         }
@@ -46,7 +49,7 @@ namespace ENBOrganizer.Domain.Entities
         {
             get
             {
-                string path = Path.Combine(FileSystemNames.Games, Name);
+                string path = Path.Combine(GamesRoot, Name);
                 return new DirectoryInfo(path);
             }
         }
@@ -56,7 +59,7 @@ namespace ENBOrganizer.Domain.Entities
         {
             get
             {
-                string path = Path.Combine(FileSystemNames.Games, Name, FileSystemNames.Binaries);
+                string path = string.IsNullOrEmpty(BinariesRoot) ? Path.Combine(GamesRoot, Name, FileSystemNames.Binaries) : Path.Combine(BinariesRoot, Name);
                 return new DirectoryInfo(path);
             }
         }

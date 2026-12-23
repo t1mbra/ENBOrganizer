@@ -80,21 +80,37 @@
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
+                <Button DockPanel.Dock="Right" Style="{StaticResource GlyphAction}" Click="ShowPreferences" ToolTip="Settings" Content="&#xE713;"/>
                 <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12" Foreground="#C3CBD5" Text="{Binding BuildVersion}"/>
                 <TextBlock TextTrimming="CharacterEllipsis" Margin="16,0" VerticalAlignment="Center" FontSize="12" Foreground="#C3CBD5" Text="{Binding SettingsService.CurrentGame.Name, TargetNullValue='No game selected', FallbackValue='No game selected'}"/>
             </DockPanel>
             <DockPanel Name="Rail" DockPanel.Dock="Left" Background="#202226" Width="218">
-                <Button Name="Expand" Style="{StaticResource GlyphAction}" Click="ResizeSidebar" DockPanel.Dock="Top"
-                        HorizontalAlignment="Left" Margin="12,12" ToolTip="Collapse sidebar" Content="&#xE76B;"/>
-                <Button Style="{StaticResource GlyphAction}" Name="CompactGame" DockPanel.Dock="Bottom" Margin="10,16" Visibility="Collapsed"
-                        Content="&#xE7FC;" ToolTip="Select game" Click="SelectGame"/>
-                <ComboBox Name="GameSelector" Visibility="{Binding NavigationLabels}" DockPanel.Dock="Bottom" Margin="10,16" MinWidth="0" MinHeight="38" MaxDropDownHeight="320" AutomationProperties.Name="Current game"
-                          ToolTip="{Binding SettingsService.CurrentGame.Name, FallbackValue='Select game'}"
-                          ItemsSource="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.Models}"
-                          SelectedItem="{Binding SettingsService.CurrentGame, Mode=TwoWay}" DisplayMemberPath="Name">
-                    <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem"><Setter Property="MinWidth" Value="190"/></Style></ComboBox.ItemContainerStyle>
-                </ComboBox>
-                <ListBox Name="Navigation" ItemsSource="{Binding PageViewModels}" SelectedItem="{Binding CurrentPageViewModel, Mode=TwoWay}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <DockPanel DockPanel.Dock="Bottom" Margin="6,6">
+                    <Button Name="Expand" Style="{StaticResource GlyphAction}" Click="ResizeSidebar" DockPanel.Dock="Right"
+                            ToolTip="Collapse sidebar" Content="&#xE76B;" Width="48"/>
+                    <TextBlock Text="Collapse sidebar" Margin="12,0" VerticalAlignment="Center" Foreground="#C3CBD5" Visibility="{Binding NavigationLabels}"/>
+                </DockPanel>
+                <Button Name="CurrentGameButton" DockPanel.Dock="Bottom" Padding="0" Height="56" Margin="6,0" Click="SelectGame" ToolTip="{Binding SettingsService.CurrentGame.Name}">
+                    <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Action}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SettingsService.CurrentGame}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            <DataTrigger Binding="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.Models.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style></Button.Style>
+                    <DockPanel Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Button}}">
+                        <Grid Width="48" Height="44">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="26" Text="&#xE7FC;" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock.Style><Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers><DataTrigger Binding="{Binding Source, ElementName=GameIcon}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                </Style></TextBlock.Style>
+                            </TextBlock>
+                            <Image Name="GameIcon" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding SettingsService.CurrentGame.ExecutablePath, Converter={StaticResource PathToIconConverter}}"/>
+                        </Grid>
+                        <TextBlock Text="{Binding SettingsService.CurrentGame.Name}" Margin="6,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="{Binding NavigationLabels}"/>
+                    </DockPanel>
+                </Button>
+                <ListBox Margin="0,14,0,0" Name="Navigation" ItemsSource="{Binding PageViewModels}" SelectedItem="{Binding CurrentPageViewModel, Mode=TwoWay}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.Resources>
                         <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
                             <StackPanel Orientation="Horizontal" ToolTip="Dashboard" AutomationProperties.Name="Dashboard">
@@ -149,7 +165,15 @@
                                 <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">
                                     <StackPanel>
                                         <TextBlock Text="Selected game" Foreground="#72C6FF" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding DataContext.SettingsService.CurrentGame.Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue='Select a game in the sidebar', TargetNullValue='Select a game in the sidebar'}" FontSize="24" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding DataContext.SettingsService.CurrentGame.Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue='Add or select a game', TargetNullValue='Select a game in the sidebar'}" FontSize="24" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                        <WrapPanel Margin="0,14,0,0">
+                                            <Button Style="{StaticResource AddAction}" Content="Add game" Command="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.OpenAddDialogCommand}"/>
+                                            <Button Margin="8,0,0,0" Click="SelectGame" Content="Choose game">
+                                                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Action}"><Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.Models.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                </Style.Triggers></Style></Button.Style>
+                                            </Button>
+                                        </WrapPanel>
                                     </StackPanel>
                                 </Border>
                                 <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">

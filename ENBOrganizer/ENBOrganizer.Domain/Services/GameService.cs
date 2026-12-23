@@ -25,6 +25,7 @@ namespace ENBOrganizer.Domain.Services
             {
                 base.Add(game);
 
+                game.Directory.Create();
                 game.PresetsDirectory.Create();
                 game.BinariesDirectory.Create();
             }
@@ -51,7 +52,11 @@ namespace ENBOrganizer.Domain.Services
             _presetService.SaveChanges();
             _binaryService.SaveChanges();
 
-            unmodifiedGame.Directory.Rename(modifiedGame.Name);
+            if (!string.IsNullOrEmpty(Game.PresetsRoot) && unmodifiedGame.PresetsDirectory.Exists)
+                unmodifiedGame.PresetsDirectory.Rename(modifiedGame.Name);
+            if (!string.IsNullOrEmpty(Game.BinariesRoot) && unmodifiedGame.BinariesDirectory.Exists)
+                unmodifiedGame.BinariesDirectory.Rename(modifiedGame.Name);
+            if (unmodifiedGame.Directory.Exists) unmodifiedGame.Directory.Rename(modifiedGame.Name);
         }
 
         public void AddGamesFromRegistry()
@@ -79,7 +84,7 @@ namespace ENBOrganizer.Domain.Services
             _presetService.DeleteByGame(game);
             _binaryService.DeleteByGame(game);
 
-            game.Directory.DeleteRecursive();
+            if (game.Directory.Exists) game.Directory.DeleteRecursive();
 
             base.Delete(game);
         }

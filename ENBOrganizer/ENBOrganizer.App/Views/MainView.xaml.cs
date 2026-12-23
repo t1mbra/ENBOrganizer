@@ -22,6 +22,12 @@ namespace ENBOrganizer.App
             _settingsService = SimpleIoc.Default.GetInstance<SettingsService>();
 
             _settingsService.LoadWindowPosition(this);
+            Loaded += (s, e) => {
+                ConfigureTray();
+                if (Preferences.Current.Minimize) WindowState = WindowState.Minimized;
+            };
+            Application.Current.SessionEnding += (s,e) => sessionEnding = true;
+            Closed += (s,e) => { if (tray != null) tray.Dispose(); };
             SizeWindowToFit();
             MoveWindowIntoView();
             _settingsService.PropertyChanged += (sender, args) =>
@@ -41,16 +47,31 @@ namespace ENBOrganizer.App
 
         private void SelectGame(object sender, RoutedEventArgs e)
         {
-            ResizeSidebar(sender, e);
-            GameSelector.UpdateLayout();
-            GameSelector.Focus();
-            GameSelector.IsDropDownOpen = true;
+            var games = ((ViewModelLocator)FindResource("ViewModelLocator")).GamesViewModel.Models;
+            if (games.Count == 0) return;
+            var anchor = (Button)sender;
+            var panel = new StackPanel();
+            var menu = new System.Windows.Controls.Primitives.Popup {
+                PlacementTarget = anchor, StaysOpen = false,
+                Placement = anchor == CurrentGameButton ? System.Windows.Controls.Primitives.PlacementMode.Top : System.Windows.Controls.Primitives.PlacementMode.Bottom,
+                Child = new Border { Background = System.Windows.Media.Brushes.Black, Padding = new Thickness(1),
+                    Child = new ScrollViewer { Width = 294, MaxHeight = 310, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = panel } }
+            };
+            foreach (var game in games)
+            {
+                var row = new Button { Style = (Style)FindResource("Action"), Height = 50, Content = game.Name, ToolTip = game.ExecutablePath };
+                row.Click += (s, args) => { _settingsService.CurrentGame = game; menu.IsOpen = false; anchor.Focus(); };
+                panel.Children.Add(row);
+            }
+            panel.PreviewKeyDown += (s, args) => { if (args.Key == System.Windows.Input.Key.Escape) { menu.IsOpen = false; anchor.Focus(); } };
+            menu.IsOpen = true;
+            ((Button)panel.Children[0]).Focus();
         }
 
         private void ResizeSidebar(object sender, RoutedEventArgs e)
         {
             bool compact = Rail.Width > 60;
-            CompactGame.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+
             Rail.Width = compact ? 60 : 218;
             Expand.Content = compact ? "\uE76C" : "\uE76B";
             Expand.ToolTip = compact ? "Expand sidebar" : "Collapse sidebar";
@@ -85,6 +106,35 @@ namespace ENBOrganizer.App
                 string.Join(Environment.NewLine, locator.PresetsViewModel.Models.Where(x => x.IsEnabled).Select(x => x.Name).DefaultIfEmpty("None enabled"));
         }
 
+        private bool exitRequested, sessionEnding;
+        private System.Windows.Forms.NotifyIcon tray;
+
+        private void ConfigureTray()
+        {
+            if (tray != null) { tray.Dispose(); tray = null; }
+            if (!Preferences.Current.Tray) return;
+            var menu = new System.Windows.Forms.ContextMenuStrip();
+            menu.Items.Add("Open ENB Organizer", null, (s,e) => RestoreWindow());
+            menu.Items.Add("Exit", null, (s,e) => { exitRequested = true; Close(); });
+            tray = new System.Windows.Forms.NotifyIcon {
+                Icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location),
+                ContextMenuStrip = menu, Text = "ENB Organizer", Visible = true
+            };
+            tray.DoubleClick += (s,e) => RestoreWindow();
+        }
+
+        private void RestoreWindow()
+        {
+            Show();
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            Activate();
+        }
+
+        private void ShowPreferences(object sender, RoutedEventArgs e)
+        {
+            if (new Preferences { Owner = this }.ShowDialog() == true) ConfigureTray();
+        }
+
         private void SizeWindowToFit()
         {
             Height = Height <= SystemParameters.VirtualScreenHeight ? Height : SystemParameters.VirtualScreenHeight;
@@ -105,6 +155,12 @@ namespace ENBOrganizer.App
 
         private void RootElement_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            if (!exitRequested && Preferences.Current.Tray && !sessionEnding)
+            {
+                e.Cancel = true;
+                Hide();
+                return;
+            }
             _settingsService.SaveWindowPosition(this);
         }
     }

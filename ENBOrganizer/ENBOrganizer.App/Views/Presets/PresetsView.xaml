@@ -16,33 +16,40 @@
             <Button DockPanel.Dock="Right" Style="{StaticResource AddAction}" Content="＋  Add preset" Name="AddButton" Click="AddButton_Click"/>
             <TextBlock Text="Presets" FontSize="30" FontWeight="SemiBold"/>
         </DockPanel>
-        <Popup Name="AddPopup" StaysOpen="False" 
-                       Placement="Bottom" PlacementTarget="{Binding ElementName=AddButton}">
-                        <Border Padding="10" BorderBrush="{DynamicResource PrimaryHueDarkBrush}" BorderThickness="1" 
-                            Background="{DynamicResource MaterialDesignPaper}">
-                            <StackPanel Orientation="Vertical">
-                                <Button Style="{StaticResource Action}" Content="Import folder or archive" 
-                                    Command="{Binding OpenAddDialogCommand, Mode=OneTime}"
-                                    Click="Button_Click"
-                                    ToolTip="Create a preset from a folder or archive" />
-                                <Button Style="{StaticResource Action}" Content="Import installed files" 
-                                    Command="{Binding ImportInstalledFilesCommand, Mode=OneTime}"
-                                    Margin="0 10 0 0" Click="Button_Click" ToolTipService.ShowDuration="90000">
-                                    <Button.ToolTip>
-                                        <TextBlock>
-                                        Create a preset from all known ENB files currently in the game folder. 
-                                        <LineBreak />
-                                        Review the detected files before importing.
-                                        </TextBlock>
-                                    </Button.ToolTip>
-                                </Button>
-                                <Button Style="{StaticResource Action}" Content="ENBoost" Margin="0 10 0 0" 
-                                    Command="{Binding OpenAddENBoostPresetCommand, Mode=OneTime}"
-                                    Click="Button_Click"
-                                    ToolTip="Create a preset for ENBoost"/>
+        <Popup Name="AddPopup" StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=AddButton}" VerticalOffset="5">
+            <Border Width="328" Background="#22252B" BorderBrush="#464D56" BorderThickness="1" CornerRadius="9" Padding="8">
+                <StackPanel KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="PopupKey">
+                    <TextBlock Text="Add preset" Margin="12,8,0,10" Foreground="#F6F7F9" FontSize="17" FontWeight="SemiBold"/>
+                    <Button Name="FirstOption" Style="{StaticResource Action}" Height="64" Margin="0,2" Padding="0" Background="#292D34" Command="{Binding OpenAddDialogCommand}" Click="Button_Click">
+                        <DockPanel Width="286">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#72C6FF" Width="36" VerticalAlignment="Center" FontSize="19" Text="&#xE8DA;"/>
+                            <StackPanel>
+                                <TextBlock Text="Folder or archive" FontWeight="SemiBold"/>
+                                <TextBlock Text="Choose a folder or ZIP file" Foreground="#C3CBD5" FontSize="12" Margin="0,4,0,0"/>
                             </StackPanel>
-                        </Border>
-                    </Popup>
+                        </DockPanel>
+                    </Button>
+                    <Button  Style="{StaticResource Action}" Height="64" Margin="0,2" Padding="0" Background="#292D34" Command="{Binding ImportInstalledFilesCommand}" Click="Button_Click">
+                        <DockPanel Width="286">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#72C6FF" Width="36" VerticalAlignment="Center" FontSize="19" Text="&#xE896;"/>
+                            <StackPanel>
+                                <TextBlock Text="Installed files" FontWeight="SemiBold"/>
+                                <TextBlock Text="Import ENB files from the game folder" Foreground="#C3CBD5" FontSize="12" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Button>
+                    <Button  Style="{StaticResource Action}" Height="64" Margin="0,2" Padding="0" Background="#292D34" Command="{Binding OpenAddENBoostPresetCommand}" Click="Button_Click">
+                        <DockPanel Width="286">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#72C6FF" Width="36" VerticalAlignment="Center" FontSize="19" Text="&#xE9E9;"/>
+                            <StackPanel>
+                                <TextBlock Text="ENBoost" FontWeight="SemiBold"/>
+                                <TextBlock Text="Create an ENBoost preset" Foreground="#C3CBD5" FontSize="12" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <Button Style="{StaticResource Action}" Margin="0,0,8,4" Content="Sync" Command="{Binding SyncEnabledPresetsCommand}" ToolTip="Save in-game changes to active presets"/>
             <Button Style="{StaticResource Action}" Margin="0,0,8,4" Content="Global enblocal.ini" Command="{Binding AddGlobalEnbLocalCommand}"/>
@@ -55,6 +62,7 @@
                         <DataTemplate>
                             <Border Style="{StaticResource LibraryRow}">
                                 <DockPanel>
+                                    <views:RowGrip DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Action}" Background="Transparent" Padding="0" MinWidth="28" Margin="0,0,10,0"/>
                                     <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="Enable preset" AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}" Command="{Binding DataContext.ChangeStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                     <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="8,0,0,0">
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Edit" Content="&#xE70F;" Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
@@ -93,7 +101,7 @@
                         <Setter Property="Text" Value="No presets yet. Choose Add preset to get started."/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Models.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                            <DataTrigger Binding="{Binding SettingsService.CurrentGame}" Value="{x:Null}"><Setter Property="Text" Value="Select a game in the sidebar to manage presets."/></DataTrigger>
+                            <DataTrigger Binding="{Binding SettingsService.CurrentGame}" Value="{x:Null}"><Setter Property="Text" Value="Select a game on Dashboard to manage presets."/></DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </TextBlock.Style>

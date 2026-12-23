@@ -52,6 +52,15 @@ class Check {
             }
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (((FrameworkElement)window.FindName("Rail")).Width != 218) throw new Exception("Sidebar");
+            var prefs = new Preferences { Owner = window };
+            prefs.Show();
+            prefs.UpdateLayout();
+            var shot = new RenderTargetBitmap(590,575,96,96,PixelFormats.Pbgra32);
+            shot.Render(prefs);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(shot));
+            using (var stream = File.Create("screens/settings.png")) encoder.Save(stream);
+            prefs.Close();
             window.Close();
             return 0;
         } catch(Exception ex) { Console.Error.WriteLine(ex); return 1; }

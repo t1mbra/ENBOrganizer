@@ -27,6 +27,7 @@
                         <DataTemplate>
                             <Border Style="{StaticResource LibraryRow}">
                                 <DockPanel>
+                                    <views:RowGrip DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Action}" Background="Transparent" Padding="0" MinWidth="28" Margin="0,0,10,0"/>
                                     <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="Enable binary" AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}" Command="{Binding DataContext.ChangeStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                     <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="8,0,0,0">
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Rename" Content="&#xE70F;" Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
@@ -61,7 +62,7 @@
                         <Setter Property="Text" Value="No binaries yet. Choose Add binary to get started."/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Models.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                            <DataTrigger Binding="{Binding SettingsService.CurrentGame}" Value="{x:Null}"><Setter Property="Text" Value="Select a game in the sidebar to manage binaries."/></DataTrigger>
+                            <DataTrigger Binding="{Binding SettingsService.CurrentGame}" Value="{x:Null}"><Setter Property="Text" Value="Select a game on Dashboard to manage binaries."/></DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </TextBlock.Style>

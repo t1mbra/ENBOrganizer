@@ -7,6 +7,8 @@ namespace ENBOrganizer.App
     {
         public App() 
         {
+            System.IO.Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
+            Preferences.LoadOptions();
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
         }
 

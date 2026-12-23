@@ -14,7 +14,14 @@ namespace ENBOrganizer.App.Converters
             {
                 string executableName = value.ToString();
 
-                return Icon.ExtractAssociatedIcon(executableName).ToImageSource();
+                using (var icon = Icon.ExtractAssociatedIcon(executableName))
+                {
+                    if (icon == null) return null;
+                    var image = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(icon.Handle,
+                        System.Windows.Int32Rect.Empty, System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
+                    image.Freeze();
+                    return image;
+                }
             }
             catch (Exception)
             {
