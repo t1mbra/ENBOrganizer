@@ -252,10 +252,12 @@ namespace ENBOrganizer.Domain
 
         public static void Set(FileSystemEntity item,bool enable)
         {
+            if (!item.Game.ExecutableExists) throw new IOException("Game not found: " + item.Game.ExecutablePath);
             using (var session=new Deployment(item.Game)) session.Apply(item,enable);
         }
         public static void Sync(FileSystemEntity item)
         {
+            if (!item.Game.ExecutableExists) throw new IOException("Game not found: " + item.Game.ExecutablePath);
             using (var session=new Deployment(item.Game)) {
                 int count=0;
                 foreach (var entry in session.state.Files) {

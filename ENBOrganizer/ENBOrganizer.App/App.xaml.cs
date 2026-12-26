@@ -8,6 +8,12 @@ namespace ENBOrganizer.App
         public App() 
         {
             System.IO.Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
+            var args = Environment.GetCommandLineArgs();
+            if (args.Length == 4 && args[1] == "--apply-update") {
+                UpdateService.Apply(args);
+                Environment.Exit(0);
+            }
+            UpdateService.Finish(args);
             Preferences.LoadOptions();
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
         }

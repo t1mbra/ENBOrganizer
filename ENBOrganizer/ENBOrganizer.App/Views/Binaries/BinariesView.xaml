@@ -21,6 +21,12 @@
         <Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl ItemsSource="{Binding Models}">
+                    <ItemsControl.Style><Style TargetType="ItemsControl">
+                        <Style.Triggers><DataTrigger Binding="{Binding SettingsService.CurrentGame.ExecutableExists}" Value="False">
+                            <Setter Property="IsEnabled" Value="False"/>
+                            <Setter Property="Opacity" Value=".6"/>
+                        </DataTrigger></Style.Triggers>
+                    </Style></ItemsControl.Style>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource LibraryRow}">

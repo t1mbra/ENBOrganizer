@@ -22,6 +22,7 @@ namespace ENBOrganizer.Domain.Entities
             {
                 _executablePath = value;
                 RaisePropertyChanged(nameof(ExecutablePath));
+                RefreshAvailability();
             }
         }
 
@@ -30,6 +31,8 @@ namespace ENBOrganizer.Domain.Entities
 
         [XmlIgnore]
         public FileInfo EnabledGlobalENBLocalFile { get { return new FileInfo(Path.Combine(ExecutableDirectory.FullName, FileSystemNames.GlobalENBLocal)); } }
+
+        public void RefreshAvailability() { RaisePropertyChanged(nameof(ExecutableExists)); }
 
         [XmlIgnore]
         public bool ExecutableExists { get { return File.Exists(ExecutablePath); } }

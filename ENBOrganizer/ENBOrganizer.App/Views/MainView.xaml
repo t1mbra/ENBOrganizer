@@ -72,16 +72,26 @@
                         Click="ShowInfo" Width="44" Padding="0" Background="Transparent" BorderThickness="0" Foreground="#68BCFF" FontFamily="Segoe MDL2 Assets" Content="&#xE946;">
                     <Button.ContextMenu>
                         <ContextMenu Placement="Top" FontFamily="Segoe UI" Background="#292C32" Foreground="White">
-                            <MenuItem Header="Nexus Mods" Command="{Binding OpenNexusLinkCommand}"/>
-                            <MenuItem Header="GitHub" Command="{Binding OpenGitHubLinkCommand}"/>
+                            <MenuItem Header="Skoomacao · Nexus Mods" Command="{Binding OpenNexusLinkCommand}"/>
+                            <MenuItem Header="t1mbra · GitHub" Click="OpenAuthor"/>
+                            <Separator/>
+                            <MenuItem Header="Project on GitHub" Command="{Binding OpenGitHubLinkCommand}"/>
                             <MenuItem Header="ENB binaries" Command="{Binding OpenENBBinariesLinkCommand}"/>
                             <Separator/>
+                            <MenuItem Header="Check for updates" Click="CheckUpdates"/>
                             <MenuItem Header="About" Command="{Binding OpenAboutDialogCommand}"/>
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
                 <Button DockPanel.Dock="Right" Style="{StaticResource GlyphAction}" Click="ShowPreferences" ToolTip="Settings" Content="&#xE713;"/>
-                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12" Foreground="#C3CBD5" Text="{Binding BuildVersion}"/>
+                <Button Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource Action}" Background="Transparent" Click="CheckUpdates"
+                        FontSize="12" Padding="10,0" Height="29" ToolTip="Check for updates" Content="{Binding BuildVersion}"/>
+                <TextBlock DockPanel.Dock="Left" Foreground="#FFA1A6" Margin="14,0,0,0" VerticalAlignment="Center" Text="⚠  Game not found" ToolTip="{Binding SettingsService.CurrentGame.ExecutablePath}">
+                    <TextBlock.Style><Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding SettingsService.CurrentGame.ExecutableExists}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                    </Style></TextBlock.Style>
+                </TextBlock>
                 <TextBlock TextTrimming="CharacterEllipsis" Margin="16,0" VerticalAlignment="Center" FontSize="12" Foreground="#C3CBD5" Text="{Binding SettingsService.CurrentGame.Name, TargetNullValue='No game selected', FallbackValue='No game selected'}"/>
             </DockPanel>
             <DockPanel Name="Rail" DockPanel.Dock="Left" Background="#202226" Width="218">
@@ -107,6 +117,13 @@
                                 </Style></TextBlock.Style>
                             </TextBlock>
                             <Image Name="GameIcon" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding SettingsService.CurrentGame.ExecutablePath, Converter={StaticResource PathToIconConverter}}"/>
+                                <Border Background="#AB263C" CornerRadius="10" VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="20" Height="20" ToolTip="Game not found">
+                                    <Border.Style><Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers><DataTrigger Binding="{Binding SettingsService.CurrentGame.ExecutableExists}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                    </Style></Border.Style>
+                                    <TextBlock Text="!" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                                </Border>
                         </Grid>
                         <TextBlock Text="{Binding SettingsService.CurrentGame.Name}" Margin="6,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="{Binding NavigationLabels}"/>
                     </DockPanel>
@@ -174,6 +191,13 @@
                                                     </Style></TextBlock.Style>
                                                 </TextBlock>
                                                 <Image Name="DashboardIcon" Width="40" Height="40" Source="{Binding DataContext.SettingsService.CurrentGame.ExecutablePath, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource PathToIconConverter}}"/>
+                                <Border Background="#AB263C" CornerRadius="10" VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="20" Height="20" ToolTip="Game not found">
+                                    <Border.Style><Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers><DataTrigger Binding="{Binding DataContext.SettingsService.CurrentGame.ExecutableExists, RelativeSource={RelativeSource AncestorType=Window}}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                    </Style></Border.Style>
+                                    <TextBlock Text="!" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                                </Border>
                                             </Grid>
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">

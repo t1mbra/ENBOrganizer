@@ -23,7 +23,18 @@
                 <ItemsControl ItemsSource="{Binding Models}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource LibraryRow}">
+                            <Border>
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource LibraryRow}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ExecutableExists}" Value="False">
+                                                <Setter Property="Background" Value="#38262D"/>
+                                                <Setter Property="BorderBrush" Value="#FF989A"/>
+                                                <Setter Property="BorderThickness" Value="3,0,0,0"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
                                 <DockPanel>
                                     <views:RowGrip DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Action}" Background="Transparent" Padding="0" MinWidth="28" Margin="0,0,10,0"/>
                                     
@@ -38,7 +49,7 @@
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding Name}" TextWrapping="Wrap"/>
                                         <TextBlock Text="{Binding ExecutablePath}" TextWrapping="Wrap" Foreground="#C3CBD5" Margin="0,4,0,0"/>
-                                        <TextBlock Foreground="#FFAAA9" Text="Executable not found">
+                                        <TextBlock Foreground="#FFAAA9" Text="⚠  Game not found" ToolTip="Edit the game to locate its executable.">
                                             <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
                                                 <DataTrigger Binding="{Binding ExecutableExists}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                             </Style.Triggers></Style></TextBlock.Style>

@@ -101,7 +101,7 @@ namespace ENBOrganizer.App.ViewModels
         private void OpenAboutDialog()
         {
             _dialogService.ShowInfoDialog("ENB Organizer " + BuildVersion +
-                Environment.NewLine + "Original by Breems · Continued by t1mbra");
+                Environment.NewLine + "Original by Breems" + Environment.NewLine + "Maintained by Skoomacao (Nexus Mods) · t1mbra (GitHub)");
         }
 
         private void InitializeApplication()
@@ -109,7 +109,6 @@ namespace ENBOrganizer.App.ViewModels
             UpgradeSettings();
             AddGamesFromRegistry();
             AddDefaultMasterListItems();     
-            // Legacy upstream update check disabled during startup.
         }
 
         private void UpgradeSettings()
@@ -168,11 +167,11 @@ namespace ENBOrganizer.App.ViewModels
         {
             try
             {
-                Process.Start("http://www.nexusmods.com/skyrim/mods/67077");
+                Process.Start("https://www.nexusmods.com/profile/Skoomacao");
             }
             catch (Exception)
             {
-                _dialogService.ShowErrorDialog("Unable to open Nexus page. Visit http://www.nexusmods.com/skyrim/mods/67077 in your browser.");
+                _dialogService.ShowErrorDialog("Unable to open Nexus page. Visit https://www.nexusmods.com/profile/Skoomacao in your browser.");
             }
         }
 

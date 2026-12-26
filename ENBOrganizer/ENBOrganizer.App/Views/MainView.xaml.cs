@@ -23,9 +23,12 @@ namespace ENBOrganizer.App
 
             var available = ((ViewModelLocator)FindResource("ViewModelLocator")).GamesViewModel.Models;
             if (available.Count == 1 && !available[0].Equals(_settingsService.CurrentGame)) _settingsService.CurrentGame = available[0];
+            Activated += (s,e) => RefreshGames();
+            Navigation.SelectionChanged += (s,e) => RefreshGames();
             _settingsService.LoadWindowPosition(this);
             Loaded += (s, e) => {
                 ConfigureTray();
+                if (System.Reflection.Assembly.GetEntryAssembly() == typeof(App).Assembly) CheckVersion(false);
                 if (Preferences.Current.Minimize) WindowState = WindowState.Minimized;
             };
             Application.Current.SessionEnding += (s,e) => sessionEnding = true;
@@ -47,6 +50,68 @@ namespace ENBOrganizer.App
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
+        private string availableUpdate;
+        private bool checking, installing;
+
+        private async void CheckVersion(bool manual)
+        {
+            if (checking || installing) return;
+            checking = true;
+            UpdateButton.IsEnabled = false;
+            try {
+                availableUpdate = await UpdateService.Check();
+                if (availableUpdate != null) {
+                    var tag = availableUpdate.Split('|')[0];
+                    UpdateButton.Content = "↑  " + tag;
+                    UpdateButton.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(22,71,114));
+                    UpdateButton.ToolTip = "Install " + tag + " and restart";
+                } else if (manual) {
+                    UpdateButton.ToolTip = "Up to date";
+                    MessageBox.Show(this,"No newer stable version is available.","ENB Organizer");
+                }
+            } catch (Exception ex) {
+                UpdateButton.ToolTip = "Update check unavailable. Click to retry.";
+                if (manual) MessageBox.Show(this,ex.Message,"Update check");
+            } finally { checking=false; UpdateButton.IsEnabled=true; }
+        }
+
+        private async void CheckUpdates(object sender, RoutedEventArgs e)
+        {
+            if (installing || checking) return;
+            if (availableUpdate==null) { CheckVersion(true); return; }
+            var tag=availableUpdate.Split('|')[0];
+            if (MessageBox.Show(this,"Install " + tag + " and restart ENB Organizer?", "Update",MessageBoxButton.OKCancel,MessageBoxImage.Question)!=MessageBoxResult.OK) return;
+            installing=true;
+            UpdateButton.Content="Updating…";
+            IsEnabled=false;
+            try {
+                await UpdateService.Prepare(availableUpdate);
+                installing=false;
+                exitRequested=true;
+                Close();
+            } catch(Exception ex) {
+                installing=false;
+                exitRequested=false;
+                IsEnabled=true;
+                UpdateButton.Content="↑  "+tag;
+                MessageBox.Show(this,ex.Message,"Could not update");
+            }
+        }
+
+        private void OpenAuthor(object sender, RoutedEventArgs e)
+        {
+            try { System.Diagnostics.Process.Start("https://github.com/t1mbra"); }
+            catch (Exception ex) { MessageBox.Show(this,ex.Message,"GitHub"); }
+        }
+
+        private void RefreshGames()
+        {
+            var games = ((ViewModelLocator)FindResource("ViewModelLocator")).GamesViewModel.Models;
+            foreach (var game in games) game.RefreshAvailability();
+            if (_settingsService.CurrentGame != null) _settingsService.CurrentGame.RefreshAvailability();
+            System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+        }
+
         private void SelectGame(object sender, RoutedEventArgs e)
         {
             var games = ((ViewModelLocator)FindResource("ViewModelLocator")).GamesViewModel.Models;
@@ -66,7 +131,11 @@ namespace ENBOrganizer.App
                 var icon = new Image { Width=28, Height=28, Margin=new Thickness(0,0,10,0) };
                 icon.SetBinding(Image.SourceProperty, new System.Windows.Data.Binding("ExecutablePath") {
                     Source=game, Converter=(System.Windows.Data.IValueConverter)FindResource("PathToIconConverter") });
-                line.Children.Add(icon);
+                if (game.ExecutableExists) line.Children.Add(icon);
+                else {
+                    row.ToolTip = "Game not found\n" + game.ExecutablePath;
+                    line.Children.Add(new TextBlock { Text="⚠", FontSize=20, Width=38, Foreground=System.Windows.Media.Brushes.Salmon });
+                }
                 line.Children.Add(new TextBlock { Text=game.Name, Width=126, VerticalAlignment=VerticalAlignment.Center, TextTrimming=TextTrimming.CharacterEllipsis });
                 row.Content=line;
                 row.Click += (s, args) => { _settingsService.CurrentGame = game; menu.IsOpen = false; anchor.Focus(); };
@@ -164,6 +233,7 @@ namespace ENBOrganizer.App
 
         private void RootElement_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            if (installing && !sessionEnding) { e.Cancel = true; return; }
             if (!exitRequested && Preferences.Current.Tray && !sessionEnding)
             {
                 e.Cancel = true;

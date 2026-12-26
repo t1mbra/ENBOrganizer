@@ -52,7 +52,7 @@ jobs:
           Copy-Item tests/Check.cs test-app
           Push-Location test-app
           $wpf = "C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8"
-          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /out:Check.exe /reference:"ENB Organizer.exe" /reference:"$wpf\PresentationFramework.dll" /reference:"$wpf\PresentationCore.dll" /reference:"$wpf\WindowsBase.dll" /reference:"$wpf\System.Xaml.dll" /reference:ENBOrganizer.Domain.dll /reference:Microsoft.CSharp.dll Check.cs
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /out:Check.exe /reference:"ENB Organizer.exe" /reference:"$wpf\PresentationFramework.dll" /reference:"$wpf\PresentationCore.dll" /reference:"$wpf\WindowsBase.dll" /reference:"$wpf\System.Xaml.dll" /reference:ENBOrganizer.Domain.dll /reference:Microsoft.CSharp.dll /reference:System.IO.Compression.FileSystem.dll Check.cs
           if ($LASTEXITCODE) { throw 'Test compilation failed' }
           Copy-Item 'ENB Organizer.exe.config' Check.exe.config
           ./Check.exe

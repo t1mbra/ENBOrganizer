@@ -12,10 +12,39 @@ class Check {
         if (File.ReadAllText(file)!=expected) throw new Exception("Wrong bytes: "+file);
     }
 
+    static void TestUpdates()
+    {
+        var json="{\"tag_name\":\"v3.2.0\",\"assets\":[{\"name\":\"ENB-Organizer-3.2.0.zip\",\"digest\":\"sha256:"+new string('A',64)+"\",\"browser_download_url\":\"https://github.com/t1mbra/ENBOrganizer/releases/download/v3.2.0/ENB-Organizer-3.2.0.zip\"}]}";
+        if (UpdateService.Parse(json,new Version(3,1,0,1))==null || UpdateService.Parse(json,new Version(4,0,0,0))!=null ||
+           UpdateService.Parse(json.Replace("\"tag_name\"","\"prerelease\":true,\"tag_name\""),new Version(3,1,0,1))!=null) throw new Exception("Version policy");
+        try { UpdateService.Parse(json.Replace("github.com","example.org"),new Version(3,1,0,1)); throw new Exception("Foreign host"); } catch(InvalidDataException){}
+        var game = new ENBOrganizer.Domain.Entities.Game("Missing", Path.GetFullPath("lost.exe"));
+        if(game.ExecutableExists) throw new Exception("Missing fixture");
+        try { new ENBOrganizer.Domain.Entities.Binary("Unavailable",game).Enable(); throw new Exception("Missing game write allowed"); } catch(IOException){}
+        string zip="package.zip", stage="package", backup="previous", target="installed";
+        System.IO.Compression.ZipFile.CreateFromDirectory("../dist",zip);
+        string digest;
+        using(var sha=System.Security.Cryptography.SHA256.Create()) digest=BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(zip))).Replace("-","");
+        var version=System.Diagnostics.FileVersionInfo.GetVersionInfo("ENB Organizer.exe").ProductVersion;
+        try { UpdateService.Unpack(zip,new string('0',64),version,stage); throw new Exception("Hash not enforced"); } catch(InvalidDataException){}
+        foreach(var dir in new[]{stage,backup,target}) UpdateService.Unpack(zip,digest,version,dir);
+        var config="ENB Organizer.exe.config";
+        foreach(var dir in new[]{backup,target}) File.WriteAllText(Path.Combine(dir,config),"old");
+        File.WriteAllText(Path.Combine(target,"Game.xml"),"untouched");
+        try { UpdateService.Install(target,stage,backup,delegate {throw new IOException("Simulated restart failure");}); throw new Exception("Expected rollback"); }
+        catch(IOException ex) { if(ex.Message!="Simulated restart failure") throw; }
+        Expect(Path.Combine(target,config),"old");
+        UpdateService.Install(target,stage,backup,delegate {});
+        Expect(Path.Combine(target,config),File.ReadAllText(Path.Combine(stage,config)));
+        Expect(Path.Combine(target,"Game.xml"),"untouched");
+        Console.WriteLine("Update version, integrity, rollback, preservation and missing game checks passed");
+    }
+
     static void TestFiles() {
         var root=Path.GetFullPath("MockGame");
         Directory.CreateDirectory(Path.Combine(root,"effects"));
         var game=new ENBOrganizer.Domain.Entities.Game("Fixture",Path.Combine(root,"mock.exe"));
+        File.WriteAllText(game.ExecutablePath,"fixture");
         var binary=new ENBOrganizer.Domain.Entities.Binary("Runtime",game);
         var preset=new ENBOrganizer.Domain.Entities.Preset("Light",game);
         var other=new ENBOrganizer.Domain.Entities.Preset("Other",game);
@@ -115,6 +144,10 @@ class Check {
             });
             model.PageViewModels[3].Models.Add(new ENBOrganizer.Domain.Entities.Preset("Winter", game));
                 }
+                if (pass==2) {
+                    dynamic active=window.DataContext;
+                    active.SettingsService.CurrentGame.ExecutablePath=Path.GetFullPath("MissingGame.exe");
+                }
                 window.Width = pass != 2 ? 980 : 720;
                 window.Height = 600;
                 if(pass==2) button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -184,6 +217,7 @@ class Check {
             try { Preferences.CopyLibraries(target,new[]{trial}); throw new Exception("Unexpected overwrite"); }
             catch(IOException) { Console.WriteLine("Copy verified, repeat blocked"); }
             TestFiles();
+            TestUpdates();
             window.Close();
             return 0;
         } catch(Exception ex) { Console.Error.WriteLine(ex); return 1; }
