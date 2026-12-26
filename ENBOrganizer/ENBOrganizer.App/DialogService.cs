@@ -38,6 +38,7 @@ namespace ENBOrganizer.App
         {
             OpenFileDialog openFileDialog = new OpenFileDialog
             {
+                RestoreDirectory = true,
                 Title = title,
                 Filter = filter
             };
@@ -49,6 +50,7 @@ namespace ENBOrganizer.App
         {
             OpenFileDialog openFileDialog = new OpenFileDialog
             {
+                RestoreDirectory = true,
                 Title = title,
                 Filter = filter,
                 Multiselect = true

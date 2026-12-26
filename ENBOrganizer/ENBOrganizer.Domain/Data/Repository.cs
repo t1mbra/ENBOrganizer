@@ -9,7 +9,8 @@ namespace ENBOrganizer.Domain.Data
 {
     public class Repository<TEntity> where TEntity : EntityBase
     {
-        private readonly string _fileName = typeof(TEntity).Name + ".xml";
+        // File dialogs can change the process directory. Never redirect library writes there.
+        private readonly string _fileName = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, typeof(TEntity).Name + ".xml");
 
         private readonly Lazy<List<TEntity>> _items;
 

@@ -149,6 +149,33 @@
                     <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#B93B5067"/></Trigger>
                 </Style.Triggers>
             </Style>
+            <LinearGradientBrush x:Key="ActiveSurface" StartPoint="0,0" EndPoint="1,0.6">
+                <GradientStop Offset="0" Color="#CD194F80"/>
+                <GradientStop Offset="1" Color="#97244665"/>
+            </LinearGradientBrush>
+            <Style x:Key="DeploymentRow" TargetType="Border" BasedOn="{StaticResource LibraryRow}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource ActiveSurface}"/>
+                        <Setter Property="BorderBrush" Value="#967DCBFF"/>
+                        <Setter Property="BorderThickness" Value="4,1,1,1"/>
+                        <Setter Property="Padding" Value="11,12,14,12"/>
+                        <Setter Property="AutomationProperties.ItemStatus" Value="Enabled"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="DeploymentName" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#C4CFDD"/>
+                <Setter Property="FontWeight" Value="Normal"/>
+                <Setter Property="FontSize" Value="16"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                        <Setter Property="Foreground" Value="White"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Dark.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Defaults.xaml" />

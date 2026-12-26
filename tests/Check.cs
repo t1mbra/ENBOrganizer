@@ -126,6 +126,24 @@ class Check {
             app.InitializeComponent();
             var window = new MainView();
             window.Show();
+            if (Environment.GetCommandLineArgs().Length>1) {
+                dynamic restored=window.DataContext;
+                var expectedOrder=File.ReadAllLines("expected-order.txt");
+                var reloadList=(ListBox)window.FindName("Navigation");
+                restored.SettingsService.CurrentGame=restored.PageViewModels[1].Models[1];
+                for(int section=1;section<=3;section++) {
+                    reloadList.SelectedIndex=section;
+                    window.UpdateLayout();
+                    dynamic entries=restored.PageViewModels[section].Models;
+                    if(entries.Count!=2 || entries[0].Name!=expectedOrder[section-1] || entries[1].Name!=expectedOrder[section+2])
+                        throw new Exception("List order after restart: "+section);
+                }
+                var alternatives=(ENBOrganizer.Domain.Entities.Game[])typeof(MainView).GetMethod("OtherGames",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(window,null);
+                if(alternatives.Length!=1 || alternatives[0].Equals(restored.SettingsService.CurrentGame)) throw new Exception("Duplicate selection");
+                Console.WriteLine("Restart verified for Games, Binaries, Presets and current-game exclusion");
+                window.Close();
+                return 0;
+            }
             Directory.CreateDirectory("screens");
             var list = (ListBox)window.FindName("Navigation");
             var button = (Button)window.FindName("Expand");
@@ -204,6 +222,7 @@ class Check {
             using (var stream = File.Create("screens/settings.png")) encoder.Save(stream);
             prefs.Close();
             dynamic vm = window.DataContext;
+            var savedOrder = new string[6];
             for (int page=1; page<=3; page++)
             {
                 dynamic tab = vm.PageViewModels[page];
@@ -215,12 +234,21 @@ class Check {
                 service.Items.Clear();
                 foreach (var item in tab.Models) service.Items.Add(item);
                 string expected = tab.Models[1].Name;
-                tab.MoveRow(1,0);
+                savedOrder[page-1]=expected;
+                savedOrder[page+2]=tab.Models[0].Name;
+                var originalDirectory=Environment.CurrentDirectory;
+                Directory.CreateDirectory("dialog-folder");
+                try {
+                    Environment.CurrentDirectory=Path.GetFullPath("dialog-folder");
+                    tab.MoveRow(1,0);
+                } finally { Environment.CurrentDirectory=originalDirectory; }
+                if(Directory.GetFiles("dialog-folder","*.xml").Length!=0) throw new Exception("Redirected library write");
                 Type repoType = typeof(ENBOrganizer.Domain.Data.Repository<>).MakeGenericType(((object)tab.Models[0]).GetType());
                 dynamic fresh = Activator.CreateInstance(repoType);
                 if (fresh.Items[0].Name != expected) throw new Exception("Order failed");
                 Console.WriteLine("Reloaded order " + page);
             }
+            File.WriteAllLines("expected-order.txt",savedOrder);
             var trial = (ENBOrganizer.Domain.Entities.Game)vm.PageViewModels[1].Models[1];
             trial.BinariesDirectory.Create();
             trial.PresetsDirectory.Create();

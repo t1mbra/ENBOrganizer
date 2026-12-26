@@ -57,6 +57,8 @@ jobs:
           Copy-Item 'ENB Organizer.exe.config' Check.exe.config
           ./Check.exe
           if ($LASTEXITCODE) { throw 'UI check failed' }
+          ./Check.exe --verify-restart
+          if ($LASTEXITCODE) { throw 'Reload check failed' }
       - name: Portable restart and cleanup
         shell: pwsh
         timeout-minutes: 3

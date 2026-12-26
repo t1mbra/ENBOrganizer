@@ -7,6 +7,8 @@ using GalaSoft.MvvmLight;
 using GalaSoft.MvvmLight.CommandWpf;
 using GalaSoft.MvvmLight.Ioc;
 using System.Collections.ObjectModel;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Input;
 
 namespace ENBOrganizer.App.ViewModels
@@ -50,10 +52,11 @@ namespace ENBOrganizer.App.ViewModels
         {
             if (from == to || from < 0 || to < 0 || from >= Models.Count || to >= Models.Count) return;
             var all = DataService.Items;
-            var slots = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(Models, x => all.FindIndex(t => object.ReferenceEquals(t,x))));
-            if (System.Array.IndexOf(slots,-1) >= 0) return;
-            var before = new System.Collections.Generic.List<TEntity>(all);
-            var ordered = new System.Collections.Generic.List<TEntity>(Models);
+            var slots = Models.Select(item => all.FindIndex(saved => ReferenceEquals(saved,item))).ToArray();
+            if (slots.Any(index => index < 0) || slots.Distinct().Count() != slots.Length)
+                throw new System.InvalidOperationException("The list changed. Reopen this page before reordering.");
+            var before = new List<TEntity>(all);
+            var ordered = new List<TEntity>(Models);
             ordered.RemoveAt(from);
             ordered.Insert(to,Models[from]);
             System.Array.Sort(slots);

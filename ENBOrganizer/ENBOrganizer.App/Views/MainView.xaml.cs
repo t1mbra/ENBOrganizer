@@ -98,10 +98,16 @@ namespace ENBOrganizer.App
             System.Windows.Input.CommandManager.InvalidateRequerySuggested();
         }
 
-        private void SelectGame(object sender, RoutedEventArgs e)
+        private ENBOrganizer.Domain.Entities.Game[] OtherGames()
         {
             var games = ((ViewModelLocator)FindResource("ViewModelLocator")).GamesViewModel.Models;
-            if (games.Count <= 1) return;
+            return games.Where(g => !g.Equals(_settingsService.CurrentGame)).ToArray();
+        }
+
+        private void SelectGame(object sender, RoutedEventArgs e)
+        {
+            var games = OtherGames();
+            if (games.Length == 0) return;
             var anchor = (Button)sender;
             var panel = new StackPanel();
             var menu = new System.Windows.Controls.Primitives.Popup {
