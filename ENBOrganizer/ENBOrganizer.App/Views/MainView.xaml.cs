@@ -45,25 +45,38 @@ namespace ENBOrganizer.App
         private string availableUpdate;
         private bool checking, installing;
 
+        private int statusSequence;
+
+        private async void ShowUpdateStatus(string text)
+        {
+            int sequence = ++statusSequence;
+            UpdateStatus.Text = text;
+            await System.Threading.Tasks.Task.Delay(6000);
+            if (sequence == statusSequence) UpdateStatus.Text = "";
+        }
+
         private async void CheckVersion(bool manual)
         {
             if (checking || installing) return;
             checking = true;
             UpdateButton.IsEnabled = false;
+            if (manual) ShowUpdateStatus("Checking…");
             try {
                 availableUpdate = await UpdateService.Check();
                 if (availableUpdate != null) {
+                    ShowUpdateStatus("");
                     var tag = availableUpdate.Split('|')[0];
                     UpdateButton.Content = "↑  " + tag;
                     UpdateButton.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(22,71,114));
                     UpdateButton.ToolTip = "Install " + tag + " and restart";
                 } else if (manual) {
                     UpdateButton.ToolTip = "Up to date";
-                    MessageBox.Show(this,"No newer stable version is available.","ENB Organizer");
+                    ShowUpdateStatus("No newer stable release");
                 }
             } catch (Exception ex) {
                 UpdateButton.ToolTip = "Update check unavailable. Click to retry.";
-                if (manual) MessageBox.Show(this,ex.Message,"Update check");
+                System.Diagnostics.Trace.WriteLine(ex);
+                if (manual) ShowUpdateStatus("Check unavailable · try later");
             } finally { checking=false; UpdateButton.IsEnabled=true; }
         }
 

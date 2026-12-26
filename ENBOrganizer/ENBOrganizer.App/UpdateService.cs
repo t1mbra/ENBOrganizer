@@ -39,7 +39,11 @@ namespace ENBOrganizer.App
 
         public static string Parse(string json, Version installed)
         {
-            var r=new JavaScriptSerializer().Deserialize<Release>(json);
+            return ValidateRelease(new JavaScriptSerializer().Deserialize<Release>(json), installed);
+        }
+
+        static string ValidateRelease(Release r, Version installed)
+        {
             if (r==null || r.draft || r.prerelease) return null;
             Version next;
             if (r.tag_name==null || !Version.TryParse(r.tag_name.TrimStart('v'),out next) ||
@@ -61,11 +65,63 @@ namespace ENBOrganizer.App
             return client;
         }
 
+        static DateTime retryApiAfter;
+        static DateTime checkedUntil;
+        static string lastResult;
+
         public static async Task<string> Check()
         {
-            using (var client=Client())
-                return Parse(await client.GetStringAsync("https://api.github.com/repos/"+Repo+"/releases/latest"),
-                    typeof(App).Assembly.GetName().Version);
+            if (DateTime.UtcNow < checkedUntil) return lastResult;
+            using (var client = Client())
+            {
+                lastResult = await Query(client, typeof(App).Assembly.GetName().Version);
+                checkedUntil = DateTime.UtcNow.AddMinutes(5);
+                return lastResult;
+            }
+        }
+
+        public static async Task<string> Query(HttpClient client, Version installed)
+        {
+            if (DateTime.UtcNow >= retryApiAfter)
+            {
+                using (var response = await client.GetAsync("https://api.github.com/repos/"+Repo+"/releases/latest").ConfigureAwait(false))
+                {
+                    if ((int)response.StatusCode != 403 && (int)response.StatusCode != 429)
+                    {
+                        response.EnsureSuccessStatusCode();
+                        return Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false), installed);
+                    }
+                    var retry = response.Headers.RetryAfter;
+                    retryApiAfter = retry != null && retry.Date.HasValue ? retry.Date.Value.UtcDateTime :
+                        DateTime.UtcNow.Add(retry != null && retry.Delta.HasValue ? retry.Delta.Value : TimeSpan.FromMinutes(15));
+                }
+            }
+
+            // GitHub redirects /latest to the stable tag. Never scrape or execute page content.
+            const string releases = "https://github.com/" + Repo + "/releases/";
+            string tag;
+            using (var page = await client.GetAsync(releases+"latest", HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+            {
+                page.EnsureSuccessStatusCode();
+                var url = page.RequestMessage.RequestUri.AbsoluteUri;
+                if (!url.StartsWith(releases+"tag/v", StringComparison.Ordinal))
+                    throw new InvalidDataException("Unexpected release address.");
+                tag = url.Substring((releases+"tag/").Length);
+            }
+            Version next;
+            if (!Version.TryParse(tag.Substring(1),out next) || next.Build<0 || next.Revision!=-1 || tag!="v"+next)
+                throw new InvalidDataException("Unexpected stable tag.");
+            if (next < new Version(installed.Major,installed.Minor,installed.Build)) return null;
+            var name = "ENB-Organizer-"+next+".zip";
+            var download = releases+"download/"+tag+"/"+name;
+            var checksum = (await client.GetStringAsync(download+".sha256").ConfigureAwait(false)).Trim();
+            var parts = checksum.Split(new[]{' ', '\t'}, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != 2 || parts[1] != name || parts[0].Length != 64 || !parts[0].All(Uri.IsHexDigit))
+                throw new InvalidDataException("Missing release checksum.");
+            var release = new Release { tag_name=tag, assets=new[] {
+                new Asset { name=name, digest="sha256:"+parts[0], browser_download_url=download }
+            }};
+            return ValidateRelease(release, installed);
         }
 
         static string Hash(string path)

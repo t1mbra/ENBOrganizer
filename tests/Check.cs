@@ -6,14 +6,45 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using ENBOrganizer.App;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 class Check {
     static void Expect(string file,string expected) {
         if (File.ReadAllText(file)!=expected) throw new Exception("Wrong bytes: "+file);
     }
 
+    sealed class Limited : HttpMessageHandler
+    {
+        public int Calls;
+        public bool WrongFile;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, System.Threading.CancellationToken token)
+        {
+            ++Calls;
+            var url = request.RequestUri.AbsoluteUri;
+            const string root = "https://github.com/t1mbra/ENBOrganizer/releases/";
+            if (url.StartsWith("https://api.github.com/"))
+                return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.Forbidden));
+            if (url == root+"latest")
+                return Task.FromResult(new HttpResponseMessage { RequestMessage=new HttpRequestMessage(HttpMethod.Get,root+"tag/v3.2.0") });
+            if (url != root+"download/v3.2.0/ENB-Organizer-3.2.0.zip.sha256") throw new Exception(url);
+            return Task.FromResult(new HttpResponseMessage { Content=new StringContent(new string('f',64)+"  "+(WrongFile?"wrong.zip":"ENB-Organizer-3.2.0.zip")) });
+        }
+    }
+
     static void TestUpdates()
     {
+        var limited = new Limited();
+        using (var client = new HttpClient(limited))
+        {
+            var installed = new Version(3,1,0,4);
+            var result = UpdateService.Query(client,installed).GetAwaiter().GetResult();
+            if (limited.Calls!=3 || result!="v3.2.0|"+new string('f',64)) throw new Exception("403 fallback");
+            limited.WrongFile=true;
+            try { UpdateService.Query(client,installed).GetAwaiter().GetResult(); throw new Exception("Wrong checksum accepted"); }
+            catch (InvalidDataException) {}
+            if (limited.Calls!=5) throw new Exception("API cooldown");
+        }
         var json="{\"tag_name\":\"v3.2.0\",\"assets\":[{\"name\":\"ENB-Organizer-3.2.0.zip\",\"digest\":\"sha256:"+new string('A',64)+"\",\"browser_download_url\":\"https://github.com/t1mbra/ENBOrganizer/releases/download/v3.2.0/ENB-Organizer-3.2.0.zip\"}]}";
         if (UpdateService.Parse(json,new Version(3,1,0,1))==null || UpdateService.Parse(json,new Version(4,0,0,0))!=null ||
            UpdateService.Parse(json.Replace("\"tag_name\"","\"prerelease\":true,\"tag_name\""),new Version(3,1,0,1))!=null) throw new Exception("Version policy");

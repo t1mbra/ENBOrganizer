@@ -114,6 +114,7 @@
                 <Button DockPanel.Dock="Right" Style="{StaticResource GlyphAction}" Click="ShowPreferences" ToolTip="Settings" Content="&#xE713;"/>
                 <Button Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource Action}" Background="Transparent" Click="CheckUpdates"
                         FontSize="12" Padding="10,0" Height="29" ToolTip="Check for updates" Content="{Binding BuildVersion}"/>
+                <TextBlock Name="UpdateStatus" DockPanel.Dock="Right" Foreground="#A7D9FF" VerticalAlignment="Center" FontSize="12" AutomationProperties.Name="Update status"/>
                 <TextBlock DockPanel.Dock="Left" Foreground="#FFA1A6" Margin="14,0,0,0" VerticalAlignment="Center" Text="⚠  Game not found" ToolTip="{Binding SettingsService.CurrentGame.ExecutablePath}">
                     <TextBlock.Style><Style TargetType="TextBlock">
                         <Setter Property="Visibility" Value="Collapsed"/>
