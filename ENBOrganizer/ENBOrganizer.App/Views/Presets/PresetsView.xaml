@@ -10,6 +10,7 @@
              xmlns:views="clr-namespace:ENBOrganizer.App.Views"
              mc:Ignorable="d"
              DataContext="{Binding Source={StaticResource ViewModelLocator}, Path=PresetsViewModel}">
+    <UserControl.Resources><BooleanToVisibilityConverter x:Key="RevealActions"/></UserControl.Resources>
     <materialDesign:DialogHost Identifier="PresetNameDialog">
     <DockPanel Margin="32,28,32,12">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
@@ -64,12 +65,16 @@
                     </Style></ItemsControl.Style>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource DeploymentRow}">
-                                <DockPanel>
-                                    <views:RowGrip DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Action}" Background="Transparent" Padding="0" MinWidth="28" Margin="0,0,10,0"/>
-                                    <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="Enable preset" AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}" Command="{Binding DataContext.ChangeStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
-                                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="8,0,0,0">
-                                        <Button Style="{StaticResource GlyphAction}" Content="&#xE895;" ToolTip="Sync this item from the game" ToolTipService.ShowOnDisabled="True" Command="{Binding DataContext.SyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                            <Border Padding="0" Style="{StaticResource DeploymentRow}">
+                                <Grid MinHeight="226">
+                                    <Border CornerRadius="10" Background="#1B3046"/>
+                                    <Border CornerRadius="10"><Border.Background><ImageBrush ImageSource="{Binding ImagePath}" Stretch="UniformToFill"/></Border.Background></Border>
+                                    <Border CornerRadius="10" Background="{StaticResource Shade}"/>
+                                    <DockPanel Margin="12">
+                                        <DockPanel DockPanel.Dock="Top"><views:RowGrip DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Action}" Background="Transparent" Padding="0" MinWidth="28" Margin="0,0,10,0"/>
+                                            <Border Background="#D6101C2C" HorizontalAlignment="Right" CornerRadius="9" Padding="4">
+                                                <StackPanel><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Style="{StaticResource GlyphAction}" Content="&#xE895;" ToolTip="Sync this item from the game" ToolTipService.ShowOnDisabled="True" Command="{Binding DataContext.SyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/><ToggleButton Name="MoreActions" ToolTip="More actions" AutomationProperties.Name="More actions" FontFamily="Segoe MDL2 Assets" Content="&#xE712;" Background="#202F4056" Foreground="White" BorderThickness="0" Width="36" Height="36"/><CheckBox Style="{StaticResource PowerSwitch}" DockPanel.Dock="Left" VerticalAlignment="Center"  ToolTip="Enable preset" AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}" Command="{Binding DataContext.ChangeStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/></StackPanel><StackPanel Visibility="{Binding IsChecked, ElementName=MoreActions, Converter={StaticResource RevealActions}}" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="0,6,0,0">
+                                        
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Edit" Content="&#xE70F;" Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="View files" Command="{Binding DataContext.ViewFilesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                             <Path Stroke="#DAE1EA" StrokeLineJoin="Round" StrokeThickness="1.25" Data="M1,3 L6,3 8,5 15,5 15,14 1,14 Z M1,7 L15,7"/>
@@ -77,16 +82,18 @@
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Change image" Content="&#xEB9F;" Command="{Binding DataContext.ChangeImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Clear image" Content="&#xE75C;" Command="{Binding DataContext.ClearImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Delete preset" Content="&#xE74D;" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Foreground="#FFAAA9"/>
-                                    </StackPanel>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Style="{StaticResource DeploymentName}" Text="{Binding Name}" ToolTip="{Binding Description}"/>
-                                        
-                                        <TextBlock Text="{Binding Binary.Name, StringFormat='Binary: {0}'}" Foreground="#C3CBD5" TextWrapping="Wrap"/>
-
-                                        <CheckBox ToolTip="Use global enblocal.ini" Content="enblocal.ini" Margin="0,8,0,4" IsChecked="{Binding IsGlobalENBLocalEnabled, Mode=OneWay}" Command="{Binding DataContext.SwitchGlobalENBLocalCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
-                                        <Image Source="{Binding ImagePath}" HorizontalAlignment="Left" MaxHeight="128" Stretch="Uniform"/>
-                                    </StackPanel>
-                                </DockPanel>
+                                    </StackPanel></StackPanel>
+                                            </Border>
+                                        </DockPanel>
+                                        <StackPanel VerticalAlignment="Bottom" Margin="10,28,10,8">
+                                            <TextBlock Foreground="#A4DBFF" Text="●  Active" Visibility="{Binding IsEnabled, Converter={StaticResource RevealActions}}"/>
+                                            <TextBlock FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="White" Text="{Binding Name}" ToolTip="{Binding Description}" Margin="0,3"/>
+                                            <DockPanel><CheckBox DockPanel.Dock="Right" Foreground="White" ToolTip="Use global enblocal.ini" Content="enblocal.ini" Margin="0,8,0,4" IsChecked="{Binding IsGlobalENBLocalEnabled, Mode=OneWay}" Command="{Binding DataContext.SwitchGlobalENBLocalCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                <TextBlock Text="{Binding Binary.Name}" Foreground="#DDE9F8" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Grid>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

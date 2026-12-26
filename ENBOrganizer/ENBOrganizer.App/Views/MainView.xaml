@@ -120,10 +120,9 @@
                         <Style.Triggers><DataTrigger Binding="{Binding SettingsService.CurrentGame.ExecutableExists}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
                     </Style></TextBlock.Style>
                 </TextBlock>
-                <TextBlock TextTrimming="CharacterEllipsis" Margin="16,0" VerticalAlignment="Center" FontSize="12" Foreground="#C3CBD5" Text="{Binding SettingsService.CurrentGame.Name, TargetNullValue='No game selected', FallbackValue='No game selected'}"/>
             </DockPanel>
-            <DockPanel Name="Rail" DockPanel.Dock="Left" Background="#631C2B3E" Width="218">
-                <DockPanel DockPanel.Dock="Bottom" Margin="6,6">
+            <DockPanel Name="Rail" DockPanel.Dock="Left" Background="#35283A4E" Width="174">
+                <DockPanel DockPanel.Dock="Top" Margin="6,6">
                     <Button Name="Expand" HorizontalAlignment="Right" Style="{StaticResource GlyphAction}" Click="ResizeSidebar" DockPanel.Dock="Right"
                             ToolTip="Collapse sidebar" Content="&#xE76B;" Width="48"/>
 
@@ -241,44 +240,25 @@
                                             </Button>
                                             <Button Style="{StaticResource Plus}" ToolTip="Add game" Command="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.OpenAddDialogCommand}"/>
                                         </StackPanel>
-                                        <TextBlock Margin="0,0,100,0" Text="Game" Foreground="#9AD7FF" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding DataContext.SettingsService.CurrentGame.Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue='No game', TargetNullValue='No game'}" FontSize="24" Margin="0,6,100,0" TextWrapping="Wrap"/>
+                                        
+                                        <TextBlock Text="{Binding DataContext.SettingsService.CurrentGame.Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue='No game', TargetNullValue='No game'}" FontSize="24" Margin="0,3,100,6" TextWrapping="Wrap"/>
                                         
                                     
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
+                                <Grid MinHeight="220" Margin="0,6,0,22">
+                                    <Border Background="#1B3046" CornerRadius="12"/>
+                                    <Border CornerRadius="12"><Border.Background><ImageBrush Stretch="UniformToFill" ImageSource="{Binding Tag.ImagePath, ElementName=EnabledPresets}"/></Border.Background></Border>
+                                    <Border Background="{StaticResource Shade}" CornerRadius="12"/>
+                                    <StackPanel Margin="24" VerticalAlignment="Bottom">
+                                        <TextBlock Text="Presets" Foreground="#A5D9FF"/>
+                                        <TextBlock Name="EnabledPresets" FontSize="26" FontWeight="SemiBold" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Binaries" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
                                 <Border Style="{StaticResource GlassPanel}">
-                                    <DockPanel>
-                                        <Border Style="{StaticResource IconTile}">
-                                            <Grid>
-                                                <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#93D5FF" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" Text="&#xE74C;">
-                                                </TextBlock>
-                                                
-                                            </Grid>
-                                        </Border>
-                                        <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Binaries" Foreground="#9AD7FF" FontWeight="SemiBold"/>
-                                        <TextBlock Name="EnabledBinaries" FontSize="18" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                    
-                                        </StackPanel>
-                                    </DockPanel>
-                                </Border>
-                                <Border Style="{StaticResource GlassPanel}">
-                                    <DockPanel>
-                                        <Border Style="{StaticResource IconTile}">
-                                            <Grid>
-                                                <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#93D5FF" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" Text="&#xE9E9;">
-                                                </TextBlock>
-                                                
-                                            </Grid>
-                                        </Border>
-                                        <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Presets" Foreground="#9AD7FF" FontWeight="SemiBold"/>
-                                        <TextBlock Name="EnabledPresets" FontSize="18" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                                    
-                                        </StackPanel>
-                                    </DockPanel>
+                                    <TextBlock Name="EnabledBinaries" LineHeight="30" FontSize="15" TextWrapping="Wrap"/>
                                 </Border>
                             </StackPanel>
                         </ScrollViewer>

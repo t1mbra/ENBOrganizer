@@ -8,13 +8,13 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <Border Style="{StaticResource GlassPanel}"><StackPanel>
-                <TextBlock Text="System" FontWeight="SemiBold" FontSize="23" Margin="0,0,0,12"/>
-                <CheckBox Name="Startup" Content="Start with Windows" Margin="0,6"/>
-                <CheckBox Name="Minimise" Content="Start minimised" Margin="0,6"/>
-                <CheckBox Name="ToTray" Content="Close to system tray" Margin="0,6"/>
+                <TextBlock Text="System" FontWeight="SemiBold" FontSize="18" Margin="0,0,0,12"/>
+                <DockPanel Margin="0,3"><CheckBox DockPanel.Dock="Right" Style="{StaticResource PowerSwitch}" Name="Startup" AutomationProperties.Name="Start with Windows"/><Label Target="{Binding ElementName=Startup}" VerticalAlignment="Center" Foreground="White" Content="Start with Windows"/></DockPanel>
+                <DockPanel Margin="0,3"><CheckBox DockPanel.Dock="Right" Style="{StaticResource PowerSwitch}" Name="Minimise" AutomationProperties.Name="Start minimised"/><Label Target="{Binding ElementName=Minimise}" VerticalAlignment="Center" Foreground="White" Content="Start minimised"/></DockPanel>
+                <DockPanel Margin="0,3"><CheckBox DockPanel.Dock="Right" Style="{StaticResource PowerSwitch}" Name="ToTray" AutomationProperties.Name="Close to system tray"/><Label Target="{Binding ElementName=ToTray}" VerticalAlignment="Center" Foreground="White" Content="Close to system tray"/></DockPanel>
                 </StackPanel></Border>
                 <Border Style="{StaticResource GlassPanel}"><StackPanel>
-                <TextBlock Text="Library folders" FontWeight="SemiBold" FontSize="21" Margin="0,0,0,6"/>
+                <TextBlock Text="Library folders" FontWeight="SemiBold" FontSize="18" Margin="0,0,0,6"/>
                 <TextBlock Text="Games" Foreground="#72C6FF" Margin="0,6,0,2"/>
                 <DockPanel>
                     <Button DockPanel.Dock="Right" ToolTip="Select an empty folder" Tag="Games" Click="Browse" Style="{StaticResource GlyphAction}">

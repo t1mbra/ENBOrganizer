@@ -11,7 +11,7 @@
              mc:Ignorable="d"
              DataContext="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel}">
     
-    <DockPanel Margin="32,28,32,12">
+    <UserControl.Resources><local:Selection xmlns:local="clr-namespace:ENBOrganizer.App.Views.Games" x:Key="SelectedGame"/><c:PathToIconConverter xmlns:c="clr-namespace:ENBOrganizer.App.Converters" x:Key="PathToIconConverter"/><local:GameCover xmlns:local="clr-namespace:ENBOrganizer.App.Views.Games" x:Key="GameCover"/><BooleanToVisibilityConverter x:Key="RevealActions"/></UserControl.Resources><DockPanel Margin="32,28,32,12">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
             <Button DockPanel.Dock="Right" Style="{StaticResource Plus}" ToolTip="Add game" Command="{Binding OpenAddDialogCommand}"/>
             <TextBlock Text="Games" Style="{StaticResource PageHeading}"/>
@@ -21,9 +21,9 @@
         <Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl ItemsSource="{Binding Models}">
-                    <ItemsControl.ItemTemplate>
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border>
+                            <Border Margin="0,0,12,12">
                                 <Border.Style>
                                     <Style TargetType="Border" BasedOn="{StaticResource LibraryRow}">
                                         <Style.Triggers>
@@ -35,10 +35,13 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <DockPanel>
-                                    <views:RowGrip DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Action}" Background="Transparent" Padding="0" MinWidth="28" Margin="0,0,10,0"/>
-                                    
-                                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="8,0,0,0">
+                                <DockPanel Width="206">
+                                    <Grid DockPanel.Dock="Top" Height="106" Margin="0,0,0,10">
+                                        <Border Background="#402B6AA3" CornerRadius="8"/>
+                                        <Border Name="Artwork" CornerRadius="8"><Border.Background><ImageBrush ImageSource="{Binding ExecutablePath, Converter={StaticResource GameCover}}" Stretch="UniformToFill"/></Border.Background></Border>
+                                        <StackPanel VerticalAlignment="Top" Background="#B6101825">
+                                            <DockPanel><views:RowGrip DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Action}" Background="Transparent" Padding="0" MinWidth="28" Margin="0,0,10,0"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button Style="{StaticResource GlyphAction}" Content="&#xEB9F;" ToolTip="Change cover" Click="ChangeCover"/><ToggleButton Name="MoreActions" ToolTip="More actions" AutomationProperties.Name="More actions" FontFamily="Segoe MDL2 Assets" Content="&#xE712;" Background="#202F4056" Foreground="White" BorderThickness="0" Width="36" Height="36"/></StackPanel></DockPanel><StackPanel Visibility="{Binding IsChecked, ElementName=MoreActions, Converter={StaticResource RevealActions}}" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="0,6,0,0">
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Edit" Content="&#xE70F;" Command="{Binding DataContext.EditGameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Open folder" Command="{Binding DataContext.ViewFilesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                             <Path Stroke="#DAE1EA" StrokeLineJoin="Round" StrokeThickness="1.25" Data="M1,3 L6,3 8,5 15,5 15,14 1,14 Z M1,7 L15,7"/>
@@ -46,9 +49,15 @@
                                         
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Delete game" Content="&#xE74D;" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Foreground="#FFAAA9"/>
                                     </StackPanel>
+                                        </StackPanel>
+                                        <Image IsHitTestVisible="False" Height="40" Width="40" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="9" Source="{Binding ExecutablePath, Converter={StaticResource PathToIconConverter}}"/>
+                                    </Grid>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding Name}" TextWrapping="Wrap"/>
-                                        <TextBlock Text="{Binding ExecutablePath}" TextWrapping="Wrap" Foreground="#C3CBD5" Margin="0,4,0,0"/>
+                                        <Button Click="ChooseGame" ToolTip="Select game" Background="Transparent" BorderThickness="0" Padding="0" HorizontalContentAlignment="Left">
+                                            <StackPanel><TextBlock FontWeight="SemiBold" Foreground="White" FontSize="16" Text="{Binding Name}" TextWrapping="Wrap"/>
+                                            <TextBlock Text="●  Selected" Foreground="#9AD7FF"><TextBlock.Visibility><MultiBinding Converter="{StaticResource SelectedGame}"><Binding/><Binding Path="DataContext.SettingsService.CurrentGame" RelativeSource="{RelativeSource AncestorType=Window}"/></MultiBinding></TextBlock.Visibility></TextBlock></StackPanel>
+                                        </Button>
+                                        <TextBlock Text="{Binding ExecutablePath}" ToolTip="{Binding ExecutablePath}" TextTrimming="CharacterEllipsis" Foreground="#C3CBD5" Margin="0,4,0,0"/>
                                         <TextBlock Foreground="#FFAAA9" Text="⚠  Game not found" ToolTip="Edit the game to locate its executable.">
                                             <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
                                                 <DataTrigger Binding="{Binding ExecutableExists}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>

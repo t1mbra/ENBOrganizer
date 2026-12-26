@@ -59,8 +59,8 @@
                 <GradientStop Offset="1" Color="#BF10151E"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="PanelSurface" StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Offset="0" Color="#99405264"/>
-                <GradientStop Offset="1" Color="#80303C4C"/>
+                <GradientStop Offset="0" Color="#50374960"/>
+                <GradientStop Offset="1" Color="#422F3747"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="FlyoutSurface" StartPoint="0,0" EndPoint="0.85,1">
                 <GradientStop Offset="0" Color="#F42C3949"/>
@@ -152,6 +152,30 @@
             <LinearGradientBrush x:Key="ActiveSurface" StartPoint="0,0" EndPoint="1,0.6">
                 <GradientStop Offset="0" Color="#CD194F80"/>
                 <GradientStop Offset="1" Color="#97244665"/>
+            </LinearGradientBrush>
+            <Style x:Key="PowerSwitch" TargetType="CheckBox">
+                <Setter Property="Template"><Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Background="Transparent" Width="46" Height="36">
+                            <Border x:Name="Track" Background="#566579" Width="38" Height="21" CornerRadius="11">
+                                <Ellipse x:Name="Thumb" Width="15" Height="15" Fill="White" HorizontalAlignment="Left" Margin="3"/>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#98D5FF"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Thumb" Property="Fill" Value="#102439"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value></Setter>
+            </Style>
+            <LinearGradientBrush x:Key="Shade" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#26102030" Offset="0"/>
+                <GradientStop Color="#95102032" Offset=".55"/>
+                <GradientStop Color="#FA091424" Offset="1"/>
             </LinearGradientBrush>
             <Style x:Key="DeploymentRow" TargetType="Border" BasedOn="{StaticResource LibraryRow}">
                 <Style.Triggers>

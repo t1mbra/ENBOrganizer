@@ -9,6 +9,7 @@
              mc:Ignorable="d"
              Name="RootElement"
              DataContext="{Binding Source={StaticResource ViewModelLocator}, Path=BinariesViewModel}">
+    <UserControl.Resources><BooleanToVisibilityConverter x:Key="RevealActions"/></UserControl.Resources>
     <materialDesign:DialogHost Identifier="RenameBinaryDialog">
     <DockPanel Margin="32,28,32,12">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
@@ -32,16 +33,16 @@
                             <Border Style="{StaticResource DeploymentRow}">
                                 <DockPanel>
                                     <views:RowGrip DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Action}" Background="Transparent" Padding="0" MinWidth="28" Margin="0,0,10,0"/>
-                                    <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="Enable binary" AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}" Command="{Binding DataContext.ChangeStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
-                                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="8,0,0,0">
-                                        <Button Style="{StaticResource GlyphAction}" Content="&#xE895;" ToolTip="Sync this item from the game" ToolTipService.ShowOnDisabled="True" Command="{Binding DataContext.SyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                    
+                                    <StackPanel DockPanel.Dock="Right"><StackPanel Orientation="Horizontal"><Button Style="{StaticResource GlyphAction}" Content="&#xE895;" ToolTip="Sync this item from the game" ToolTipService.ShowOnDisabled="True" Command="{Binding DataContext.SyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/><ToggleButton Name="MoreActions" ToolTip="More actions" AutomationProperties.Name="More actions" FontFamily="Segoe MDL2 Assets" Content="&#xE712;" Background="#202F4056" Foreground="White" BorderThickness="0" Width="36" Height="36"/><CheckBox Style="{StaticResource PowerSwitch}" DockPanel.Dock="Left" VerticalAlignment="Center"  ToolTip="Enable binary" AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}" Command="{Binding DataContext.ChangeStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/></StackPanel><StackPanel Visibility="{Binding IsChecked, ElementName=MoreActions, Converter={StaticResource RevealActions}}" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="0,6,0,0">
+                                        
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Rename" Content="&#xE70F;" Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="View files" Command="{Binding DataContext.ViewFilesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                             <Path Stroke="#DAE1EA" StrokeLineJoin="Round" StrokeThickness="1.25" Data="M1,3 L6,3 8,5 15,5 15,14 1,14 Z M1,7 L15,7"/>
                                         </Button>
                                         
                                         <Button Style="{StaticResource GlyphAction}" ToolTip="Delete binary" Content="&#xE74D;" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Foreground="#FFAAA9"/>
-                                    </StackPanel>
+                                    </StackPanel></StackPanel>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Style="{StaticResource DeploymentName}" Text="{Binding Name}"/>
                                         

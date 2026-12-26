@@ -142,7 +142,7 @@ namespace ENBOrganizer.App
         {
             bool compact = Rail.Width > 60;
 
-            Rail.Width = compact ? 60 : 218;
+            Rail.Width = compact ? 60 : 174;
             Expand.Content = compact ? "\uE76C" : "\uE76B";
             Expand.ToolTip = compact ? "Expand sidebar" : "Collapse sidebar";
             ((MainViewModel)DataContext).NavigationLabels = compact ? Visibility.Collapsed : Visibility.Visible;
@@ -172,6 +172,7 @@ namespace ENBOrganizer.App
             if (binaries == null || presets == null) return;
             binaries.Text = _settingsService.CurrentGame == null ? "No game selected" :
                 string.Join(Environment.NewLine, locator.BinariesViewModel.Models.Where(x => x.IsEnabled).Select(x => x.Name).DefaultIfEmpty("None enabled"));
+            presets.Tag = _settingsService.CurrentGame == null ? null : locator.PresetsViewModel.Models.FirstOrDefault(x => x.IsEnabled);
             presets.Text = _settingsService.CurrentGame == null ? "No game selected" :
                 string.Join(Environment.NewLine, locator.PresetsViewModel.Models.Where(x => x.IsEnabled).Select(x => x.Name).DefaultIfEmpty("None enabled"));
         }

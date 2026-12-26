@@ -184,7 +184,7 @@ class Check {
                 }
             }
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            if (((FrameworkElement)window.FindName("Rail")).Width != 218) throw new Exception("Sidebar");
+            if (((FrameworkElement)window.FindName("Rail")).Width != 174) throw new Exception("Sidebar");
             var pv = new ENBOrganizer.App.Views.Presets.PresetsView();
             var popup = (System.Windows.Controls.Primitives.Popup)pv.FindName("AddPopup");
             var child = (FrameworkElement)popup.Child;
