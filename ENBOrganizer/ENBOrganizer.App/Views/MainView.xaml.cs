@@ -156,7 +156,6 @@ namespace ENBOrganizer.App
             bool compact = Rail.Width > 60;
 
             Rail.Width = compact ? 60 : 174;
-            Expand.Content = compact ? "\uE76C" : "\uE76B";
             Expand.ToolTip = compact ? "Expand sidebar" : "Collapse sidebar";
             ((MainViewModel)DataContext).NavigationLabels = compact ? Visibility.Collapsed : Visibility.Visible;
         }

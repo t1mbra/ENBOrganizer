@@ -15,6 +15,7 @@
     <DockPanel Margin="32,28,32,12">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
             <Button DockPanel.Dock="Right" Style="{StaticResource Plus}" ToolTip="Add preset" Name="AddButton" Click="AddButton_Click"/>
+            <Button Name="SyncAll" DockPanel.Dock="Right" Style="{StaticResource GlyphAction}" Content="&#xE895;" ToolTip="Sync all active presets" AutomationProperties.Name="Sync all active presets" Command="{Binding SyncAllCommand}" Margin="0,0,8,0"/>
             <Button DockPanel.Dock="Right" Style="{StaticResource GlyphAction}" Content="&#xE7E8;" ToolTip="Disable all" Command="{Binding DisableAllCommand}" Margin="0,0,8,0"/>
             <Button DockPanel.Dock="Right" Style="{StaticResource GlyphAction}" Content="&#xE9E9;" ToolTip="Global enblocal.ini" Command="{Binding AddGlobalEnbLocalCommand}"/>
             <TextBlock Text="Presets" Style="{StaticResource PageHeading}"/>
@@ -80,16 +81,20 @@
                                     <DockPanel Margin="12">
                                         <DockPanel DockPanel.Dock="Top"><views:RowGrip DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Action}" Background="Transparent" Padding="0" MinWidth="28" Margin="0,0,10,0"/>
                                             <Border Background="#D6101C2C" HorizontalAlignment="Right" CornerRadius="9" Padding="4">
-                                                <StackPanel><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Style="{StaticResource GlyphAction}" Content="&#xE895;" ToolTip="Sync this item from the game" ToolTipService.ShowOnDisabled="True" Command="{Binding DataContext.SyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/><ToggleButton Name="MoreActions" ToolTip="More actions" AutomationProperties.Name="More actions" Style="{StaticResource OverflowAction}" Width="36" Height="36"/><CheckBox Style="{StaticResource PowerSwitch}" DockPanel.Dock="Left" VerticalAlignment="Center"  ToolTip="Enable preset" AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}" Command="{Binding DataContext.ChangeStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/></StackPanel><StackPanel Visibility="{Binding IsChecked, ElementName=MoreActions, Converter={StaticResource RevealActions}}" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="0,6,0,0">
-                                        
-                                        <Button Style="{StaticResource GlyphAction}" ToolTip="Edit" Content="&#xE70F;" Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
-                                        <Button Style="{StaticResource GlyphAction}" ToolTip="View files" Command="{Binding DataContext.ViewFilesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                            <Path Stroke="#DAE1EA" StrokeLineJoin="Round" StrokeThickness="1.25" Data="M1,3 L6,3 8,5 15,5 15,14 1,14 Z M1,7 L15,7"/>
-                                        </Button>
-                                        <Button Style="{StaticResource GlyphAction}" ToolTip="Change image" Content="&#xEB9F;" Command="{Binding DataContext.ChangeImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
-                                        <Button Style="{StaticResource GlyphAction}" ToolTip="Clear image" Content="&#xE75C;" Command="{Binding DataContext.ClearImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
-                                        <Button Style="{StaticResource GlyphAction}" ToolTip="Delete preset" Content="&#xE74D;" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Foreground="#FFAAA9"/>
-                                    </StackPanel></StackPanel>
+                                                <StackPanel><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Style="{StaticResource GlyphAction}" Content="&#xE895;" Visibility="{Binding IsEnabled, Converter={StaticResource RevealActions}}" ToolTip="Sync this item from the game" ToolTipService.ShowOnDisabled="True" Command="{Binding DataContext.SyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            <views:ActionMenuButton Name="MoreActions" ToolTip="More actions" AutomationProperties.Name="More actions"
+                                                Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" Style="{StaticResource OverflowAction}" Width="36" Height="36">
+                                                <Button.ContextMenu>
+                                                    <ContextMenu Style="{StaticResource RowMenu}">
+                                                        <MenuItem Header="Edit preset" Tag="&#xE70F;" Command="{Binding EditCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                        <MenuItem Header="Open folder" Tag="&#xE838;" Command="{Binding ViewFilesCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                        <MenuItem Header="Change image" Tag="&#xEB9F;" Command="{Binding ChangeImageCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                        <MenuItem Header="Clear image" Tag="&#xE75C;" Command="{Binding ClearImageCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                        <MenuItem Header="Delete preset" Tag="&#xE74D;" Command="{Binding DeleteCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Foreground="#FFAAA9" Margin="0,5,0,0"/>
+                                                    </ContextMenu>
+                                                </Button.ContextMenu>
+                                            </views:ActionMenuButton>
+                                            <CheckBox Style="{StaticResource PowerSwitch}" DockPanel.Dock="Left" VerticalAlignment="Center"  ToolTip="Enable preset" AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsEnabled, Mode=OneWay}" Command="{Binding DataContext.ChangeStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/></StackPanel></StackPanel>
                                             </Border>
                                         </DockPanel>
                                         <StackPanel VerticalAlignment="Bottom" Margin="10,8,10,8">

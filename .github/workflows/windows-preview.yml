@@ -107,7 +107,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.repository == 't1mbra/ENBOrganizer' && github.event_name == 'push' && github.event.head_commit.message == 'Release ENB Organizer v3.1.0-preview.4'
+    if: github.repository == 't1mbra/ENBOrganizer' && github.event_name == 'push' && github.event.head_commit.message == 'Release ENB Organizer v3.1.0-preview.5'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -117,7 +117,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
-            RELEASE-3.1.0-preview.4.md
+            RELEASE-3.1.0-preview.5.md
           sparse-checkout-cone-mode: false
       - name: Publish the tested Windows artifact
         env:
@@ -125,19 +125,18 @@ jobs:
         run: |
           set -euo pipefail
           repo="$GITHUB_REPOSITORY"
-          tag=v3.1.0-preview.4
-          archive=ENB-Organizer-3.1.0-preview.4.zip
+          tag=v3.1.0-preview.5
+          archive=ENB-Organizer-3.1.0-preview.5.zip
           gh api "repos/$repo/actions/runs/$GITHUB_RUN_ID/artifacts" > artifacts.json
-          id=$(jq -er '.artifacts[] | select(.name=="ENB-Organizer-3.1.0-preview.4") | .id' artifacts.json)
-          digest=$(jq -er '.artifacts[] | select(.name=="ENB-Organizer-3.1.0-preview.4") | .digest' artifacts.json)
+          id=$(jq -er '.artifacts[] | select(.name=="ENB-Organizer-3.1.0-preview.5") | .id' artifacts.json)
+          digest=$(jq -er '.artifacts[] | select(.name=="ENB-Organizer-3.1.0-preview.5") | .digest' artifacts.json)
           gh api "repos/$repo/actions/artifacts/$id/zip" > "$archive"
           echo "${digest#sha256:}  $archive" > "$archive.sha256"
           sha256sum -c "$archive.sha256"
           unzip -t "$archive"
           unzip -Z1 "$archive" | grep -Fx 'ENB Organizer.exe'
           unzip -Z1 "$archive" | grep -Fx 'lib/ENBOrganizer.Domain.dll'
-          tags=$(gh api "repos/$repo/git/matching-refs/tags/$tag" --jq '.[] | select(.ref=="refs/tags/v3.1.0-preview.4") | .object.sha')
+          tags=$(gh api "repos/$repo/git/matching-refs/tags/$tag" --jq '.[] | select(.ref=="refs/tags/v3.1.0-preview.5") | .object.sha')
           test -z "$tags" || { echo "Tag already exists"; exit 1; }
-          gh release create "$tag" "$archive" "$archive.sha256" --repo "$repo" --target "$GITHUB_SHA" --title "ENB Organizer 3.1.0-preview.4" --notes-file RELEASE-3.1.0-preview.4.md --prerelease
+          gh release create "$tag" "$archive" "$archive.sha256" --repo "$repo" --target "$GITHUB_SHA" --title "ENB Organizer 3.1.0-preview.5" --notes-file RELEASE-3.1.0-preview.5.md --prerelease
           gh release view "$tag" --repo "$repo" --json isDraft,isPrerelease,assets --jq '(.isDraft == false and .isPrerelease == true and (.assets | length) == 2)' | grep -Fx true
-

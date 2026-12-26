@@ -15,6 +15,7 @@ namespace ENBOrganizer.App.ViewModels
         protected new FileSystemService<TEntity> DataService { get { return (FileSystemService<TEntity>)base.DataService; } }
         protected abstract string DialogHostName { get; }
 
+        public ICommand SyncAllCommand { get; private set; }
         public ICommand SyncCommand { get; set; }
         public ICommand ViewFilesCommand { get; set; }
         public ICommand ChangeStateCommand { get; set; }
@@ -23,6 +24,8 @@ namespace ENBOrganizer.App.ViewModels
 
         public FileSystemViewModel(DataService<TEntity> dataService) : base(dataService)
         {
+            SyncAllCommand = new RelayCommand(SyncAll, () => SettingsService.CurrentGame != null &&
+                SettingsService.CurrentGame.ExecutableExists && Models.Any(item => item.IsEnabled));
             SyncCommand = new RelayCommand<TEntity>(item => {
                 try { item.Sync(); _dialogService.ShowInfoDialog(item.Name + " synced."); }
                 catch (Exception ex) { _dialogService.ShowErrorDialog(ex.Message); }
@@ -61,6 +64,22 @@ namespace ENBOrganizer.App.ViewModels
             {
                 _dialogService.ShowErrorDialog("An error occured." + Environment.NewLine + exception.Message);
             }
+        }
+
+        private void SyncAll()
+        {
+            var game = SettingsService.CurrentGame;
+            if (game == null || !game.ExecutableExists) return;
+            var active = Models.Where(item => item.IsEnabled && game.Equals(item.Game)).ToArray();
+            var errors = new System.Collections.Generic.List<string>();
+            foreach (var item in active)
+            {
+                try { item.Sync(); }
+                catch (Exception ex) { errors.Add(item.Name + ": " + ex.Message); }
+            }
+            var summary = String.Format("Synced {0} of {1} active items.", active.Length - errors.Count, active.Length);
+            if (errors.Count == 0) _dialogService.ShowInfoDialog(summary);
+            else _dialogService.ShowErrorDialog(summary + Environment.NewLine + String.Join(Environment.NewLine, errors));
         }
 
         private void DisableAll()

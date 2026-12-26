@@ -76,11 +76,12 @@ namespace ENBOrganizer.App.Views.Games
 
         private void ChangeCover(object sender, RoutedEventArgs e)
         {
+            var menu = (ContextMenu)ItemsControl.ItemsControlFromItemContainer((MenuItem)sender);
+            var button = (Button)menu.PlacementTarget;
             var picker = new Microsoft.Win32.OpenFileDialog { Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp" };
             if (picker.ShowDialog(Window.GetWindow(this)) != true) return;
             try
             {
-                var button = (Button)sender;
                 var file = GameCover.Location(((Game)button.DataContext).ExecutablePath);
                 var image = GameCover.Load(picker.FileName);
                 Directory.CreateDirectory(Path.GetDirectoryName(file));

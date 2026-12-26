@@ -114,6 +114,10 @@
                 <Button DockPanel.Dock="Right" Style="{StaticResource GlyphAction}" Click="ShowPreferences" ToolTip="Settings" Content="&#xE713;"/>
                 <Button Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource Action}" Background="Transparent" Click="CheckUpdates"
                         FontSize="12" Padding="10,0" Height="29" ToolTip="Check for updates" Content="{Binding BuildVersion}"/>
+                <Button Name="Expand" DockPanel.Dock="Left" Style="{StaticResource GlyphAction}" Click="ResizeSidebar"
+                        ToolTip="Collapse sidebar" AutomationProperties.Name="Toggle sidebar width" Margin="8,0">
+                    <Path Stroke="#ACD6F8" StrokeThickness="1.4" StrokeLineJoin="Round" Data="M1,1 H17 V15 H1 Z M6,1 V15"/>
+                </Button>
                 <TextBlock Name="UpdateStatus" DockPanel.Dock="Right" Foreground="#A7D9FF" VerticalAlignment="Center" FontSize="12" AutomationProperties.Name="Update status"/>
                 <TextBlock DockPanel.Dock="Left" Foreground="#FFA1A6" Margin="14,0,0,0" VerticalAlignment="Center" Text="⚠  Game not found" ToolTip="{Binding SettingsService.CurrentGame.ExecutablePath}">
                     <TextBlock.Style><Style TargetType="TextBlock">
@@ -123,11 +127,6 @@
                 </TextBlock>
             </DockPanel>
             <DockPanel Name="Rail" DockPanel.Dock="Left" Background="#35283A4E" Width="174">
-                <DockPanel DockPanel.Dock="Top" Margin="6,6">
-                    <Button Name="Expand" HorizontalAlignment="Right" Style="{StaticResource GlyphAction}" Click="ResizeSidebar" DockPanel.Dock="Right"
-                            ToolTip="Collapse sidebar" Content="&#xE76B;" Width="48"/>
-
-                </DockPanel>
                 <Button Name="CurrentGameButton" DockPanel.Dock="Bottom" Padding="0" Height="56" Margin="6,0" Click="SelectGame" ToolTip="{Binding SettingsService.CurrentGame.Name}">
                     <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Action}">
                         <Style.Triggers>

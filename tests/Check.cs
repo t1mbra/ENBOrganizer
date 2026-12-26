@@ -10,6 +10,48 @@ using System.Net.Http;
 using System.Threading.Tasks;
 
 class Check {
+    static System.Collections.Generic.IEnumerable<Button> Buttons(DependencyObject root)
+    {
+        for(int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++)
+        {
+            var child=VisualTreeHelper.GetChild(root,i);
+            if(child is Button) yield return (Button)child;
+            foreach(var b in Buttons(child)) yield return b;
+        }
+    }
+
+    static void CheckActions(ContentControl view, int page)
+    {
+        Button more=null;
+        int sync=0,all=0;
+        foreach(var b in Buttons(view))
+        {
+            if(b.Name=="MoreActions" && more==null) more=b;
+            if(b.Name=="SyncAll" && b.Command!=null && b.IsVisible) all++;
+            if((string)(b.ToolTip as string)=="Sync this item from the game" && b.Visibility==Visibility.Visible) sync++;
+        }
+        if(page>1 && (all!=1 || sync!=1)) throw new Exception("Sync visibility "+page+" "+all+" "+sync);
+        if(more==null) throw new Exception("Missing menu");
+        var height=view.ActualHeight;
+        more.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        more.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle,new Action(delegate{}));
+        var popup=more.ContextMenu;
+        popup.UpdateLayout();
+        if(!popup.IsOpen || popup.Items.Count<3 || height!=view.ActualHeight) throw new Exception("Dropdown layout");
+        foreach(MenuItem option in popup.Items)
+        {
+            if(String.IsNullOrEmpty(option.Header as string)) throw new Exception("Missing label");
+            if((string)option.Header!="Change cover" && (option.Command==null || option.CommandParameter!=more.DataContext))
+                throw new Exception("Missing action: "+option.Header);
+        }
+        var image=new RenderTargetBitmap((int)popup.ActualWidth,(int)popup.ActualHeight,96,96,PixelFormats.Pbgra32);
+        image.Render(popup);
+        var encoder=new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(image));
+        using(var stream=File.Create("screens/actions"+page+".png")) encoder.Save(stream);
+        popup.IsOpen=false;
+    }
+
     static void Expect(string file,string expected) {
         if (File.ReadAllText(file)!=expected) throw new Exception("Wrong bytes: "+file);
     }
@@ -221,6 +263,7 @@ class Check {
                     var png = new PngBitmapEncoder();
                     png.Frames.Add(BitmapFrame.Create(bmp));
                     using (var file = File.Create("screens/page"+pass+i+".png")) png.Save(file);
+                    if(pass==1 && i>0) CheckActions(view,i);
                     Console.WriteLine(view.Content.GetType().Name);
                 }
             }
