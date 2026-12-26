@@ -157,8 +157,18 @@ class Check {
             var binary = new ENBOrganizer.Domain.Entities.Binary("ENBSeries 0.499", game) { IsEnabled = true };
             model.PageViewModels[2].Models.Add(binary);
             model.PageViewModels[2].Models.Add(new ENBOrganizer.Domain.Entities.Binary("Previous version", game));
+            var visual = new DrawingVisual();
+            using (var dc = visual.RenderOpen()) {
+                dc.DrawRectangle(new LinearGradientBrush(Colors.SlateBlue, Colors.DarkCyan, 25), null, new Rect(0,0,800,400));
+                dc.DrawEllipse(Brushes.LightCyan, null, new Point(560,180), 64,64);
+            }
+            var artwork = new RenderTargetBitmap(800,400,96,96,PixelFormats.Pbgra32);
+            artwork.Render(visual);
+            var fixture = new PngBitmapEncoder();
+            fixture.Frames.Add(BitmapFrame.Create(artwork));
+            using (var output = File.Create("panorama.png")) fixture.Save(output);
             model.PageViewModels[3].Models.Add(new ENBOrganizer.Domain.Entities.Preset("Northern Light", game) {
-                IsEnabled = true, Binary = binary, Description = "Daylight and interiors"
+                ImagePath = Path.GetFullPath("panorama.png"), IsEnabled = true, Binary = binary, Description = "Daylight and interiors"
             });
             model.PageViewModels[3].Models.Add(new ENBOrganizer.Domain.Entities.Preset("Winter", game));
                 }

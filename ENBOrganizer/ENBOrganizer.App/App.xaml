@@ -153,6 +153,19 @@
                 <GradientStop Offset="0" Color="#CD194F80"/>
                 <GradientStop Offset="1" Color="#97244665"/>
             </LinearGradientBrush>
+            <Style x:Key="OverflowAction" TargetType="ToggleButton">
+                <Setter Property="Template"><Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Surface" Background="Transparent" CornerRadius="6">
+                            <TextBlock Text="&#xE712;" FontFamily="Segoe MDL2 Assets" Foreground="#E3EEFA" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#364B6379"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Surface" Property="Background" Value="#605EA6E0"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value></Setter>
+            </Style>
             <Style x:Key="PowerSwitch" TargetType="CheckBox">
                 <Setter Property="Template"><Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
