@@ -24,7 +24,7 @@
         TextElement.FontSize="14"
         TextOptions.TextFormattingMode="Ideal" 
         TextOptions.TextRenderingMode="Auto"        
-        Background="#191A1E"
+        Background="{StaticResource OpaqueBase}"
         FontFamily="Segoe UI"
         DataContext="{Binding Source={StaticResource ViewModelLocator}, Path=MainViewModel, Mode=OneTime}" Closing="RootElement_Closing">
     <Window.Resources>
@@ -67,19 +67,47 @@
 
     <materialDesign:DialogHost Identifier="RootDialog" DialogContent="{Binding CurrentDialogViewModel}" IsOpen="{Binding IsDialogOpen}">
         <DockPanel>
-            <DockPanel DockPanel.Dock="Bottom" Background="#23252A" Height="36">
-                <Button Style="{StaticResource GlyphAction}" DockPanel.Dock="Right" ToolTip="Information and links" AutomationProperties.Name="Information and links"
+            <DockPanel DockPanel.Dock="Bottom" Background="#73101A27" Height="40">
+                <Button Name="InfoButton" Style="{StaticResource GlyphAction}" DockPanel.Dock="Right" ToolTip="Information and links" AutomationProperties.Name="Information and links"
                         Click="ShowInfo" Width="44" Padding="0" Background="Transparent" BorderThickness="0" Foreground="#68BCFF" FontFamily="Segoe MDL2 Assets" Content="&#xE946;">
                     <Button.ContextMenu>
-                        <ContextMenu Placement="Top" FontFamily="Segoe UI" Background="#292C32" Foreground="White">
-                            <MenuItem Header="Skoomacao · Nexus Mods" Command="{Binding OpenNexusLinkCommand}"/>
-                            <MenuItem Header="t1mbra · GitHub" Click="OpenAuthor"/>
-                            <Separator/>
-                            <MenuItem Header="Project on GitHub" Command="{Binding OpenGitHubLinkCommand}"/>
-                            <MenuItem Header="ENB binaries" Command="{Binding OpenENBBinariesLinkCommand}"/>
-                            <Separator/>
-                            <MenuItem Header="Check for updates" Click="CheckUpdates"/>
-                            <MenuItem Header="About" Command="{Binding OpenAboutDialogCommand}"/>
+                        <ContextMenu Placement="Top" VerticalOffset="-6" HorizontalOffset="-6" FontFamily="Segoe UI" Foreground="#F6FAFF" FontSize="14" MinWidth="229">
+                            <ContextMenu.Template>
+                                <ControlTemplate TargetType="ContextMenu">
+                                    <Border Background="{StaticResource FlyoutSurface}" CornerRadius="12" BorderBrush="{StaticResource PanelEdge}" BorderThickness="1" Padding="6">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </ContextMenu.Template>
+                            <ContextMenu.Resources>
+                                <Style TargetType="MenuItem">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="MenuItem">
+                                                <Border Name="Surface" Background="Transparent" CornerRadius="7" Height="40" Margin="0,1">
+                                                    <DockPanel Margin="12,0">
+                                                        <TextBlock Text="{TemplateBinding Tag}" Foreground="#91D4FF" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="32" VerticalAlignment="Center"/>
+                                                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                                                    </DockPanel>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Surface" Property="Background" Value="#354FA9FF"/></Trigger>
+                                                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#8ACDFF"/><Setter TargetName="Surface" Property="BorderThickness" Value="1"/></Trigger>
+                                                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ContextMenu.Resources>
+                            <MenuItem Header="Nexus Mods" Tag="&#xE774;" Command="{Binding OpenNexusLinkCommand}"/>
+                            <MenuItem Header="GitHub" Tag="&#xE943;" Command="{Binding OpenGitHubLinkCommand}"/>
+                            <MenuItem Header="ENB binaries" Tag="&#xE896;" Command="{Binding OpenENBBinariesLinkCommand}"/>
+                            <Separator>
+                                <Separator.Template><ControlTemplate TargetType="Separator"><Border Background="#26D2E5FF" Height="1" Margin="10,5"/></ControlTemplate></Separator.Template>
+                            </Separator>
+                            <MenuItem Header="Check for updates" Tag="&#xE895;" Click="CheckUpdates"/>
+                            <MenuItem Header="About" Tag="&#xE946;" Command="{Binding OpenAboutDialogCommand}"/>
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
@@ -94,7 +122,7 @@
                 </TextBlock>
                 <TextBlock TextTrimming="CharacterEllipsis" Margin="16,0" VerticalAlignment="Center" FontSize="12" Foreground="#C3CBD5" Text="{Binding SettingsService.CurrentGame.Name, TargetNullValue='No game selected', FallbackValue='No game selected'}"/>
             </DockPanel>
-            <DockPanel Name="Rail" DockPanel.Dock="Left" Background="#202226" Width="218">
+            <DockPanel Name="Rail" DockPanel.Dock="Left" Background="#631C2B3E" Width="218">
                 <DockPanel DockPanel.Dock="Bottom" Margin="6,6">
                     <Button Name="Expand" HorizontalAlignment="Right" Style="{StaticResource GlyphAction}" Click="ResizeSidebar" DockPanel.Dock="Right"
                             ToolTip="Collapse sidebar" Content="&#xE76B;" Width="48"/>
@@ -157,16 +185,19 @@
                     </ListBox.Resources>
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
-                            <Setter Property="Margin" Value="6,2"/>
+                            <Setter Property="Margin" Value="6,3"/>
                             <Setter Property="Padding" Value="4,12"/>
                             <Setter Property="Foreground" Value="#F3F4F7"/>
                             <Setter Property="Template">
                                 <Setter.Value><ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Row" CornerRadius="5" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+                                    <Grid>
+                                        <Border x:Name="Row" CornerRadius="8" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+                                        <Border Name="SelectionMark" HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="2" Width="3" Height="20" Background="#79CBFF" Visibility="Collapsed"/>
+                                    </Grid>
                                     <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#33373E"/></Trigger>
-                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#164772"/><Setter Property="Foreground" Value="White"/></Trigger>
-                                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#72C6FF"/><Setter TargetName="Row" Property="BorderThickness" Value="1"/></Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#18D4E7FF"/></Trigger>
+                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#394C9FFF"/><Setter TargetName="SelectionMark" Property="Visibility" Value="Visible"/><Setter Property="Foreground" Value="White"/></Trigger>
+                                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#9AD7FF"/><Setter TargetName="Row" Property="BorderThickness" Value="1"/></Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate></Setter.Value>
                             </Setter>
@@ -179,10 +210,10 @@
                     <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel Margin="32" Loaded="DashboardLoaded">
-                                <TextBlock Text="Dashboard" FontSize="30" FontWeight="SemiBold" Margin="0,0,0,24"/>
-                                <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">
+                                <TextBlock Text="Dashboard" Style="{StaticResource PageHeading}" Margin="0,0,0,24"/>
+                                <Border Style="{StaticResource GlassPanel}">
                                     <DockPanel>
-                                        <Border Width="52" Height="52" CornerRadius="12" Background="#1E3851" Margin="0,0,16,0">
+                                        <Border Style="{StaticResource IconTile}">
                                             <Grid>
                                                 <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#93D5FF" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" Text="&#xE7FC;">
                                                     <TextBlock.Style><Style TargetType="TextBlock">
@@ -210,16 +241,16 @@
                                             </Button>
                                             <Button Style="{StaticResource Plus}" ToolTip="Add game" Command="{Binding Source={StaticResource ViewModelLocator}, Path=GamesViewModel.OpenAddDialogCommand}"/>
                                         </StackPanel>
-                                        <TextBlock Margin="0,0,100,0" Text="Game" Foreground="#72C6FF" FontWeight="SemiBold"/>
+                                        <TextBlock Margin="0,0,100,0" Text="Game" Foreground="#9AD7FF" FontWeight="SemiBold"/>
                                         <TextBlock Text="{Binding DataContext.SettingsService.CurrentGame.Name, RelativeSource={RelativeSource AncestorType=Window}, FallbackValue='No game', TargetNullValue='No game'}" FontSize="24" Margin="0,6,100,0" TextWrapping="Wrap"/>
                                         
                                     
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
-                                <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">
+                                <Border Style="{StaticResource GlassPanel}">
                                     <DockPanel>
-                                        <Border Width="52" Height="52" CornerRadius="12" Background="#1E3851" Margin="0,0,16,0">
+                                        <Border Style="{StaticResource IconTile}">
                                             <Grid>
                                                 <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#93D5FF" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" Text="&#xE74C;">
                                                 </TextBlock>
@@ -227,15 +258,15 @@
                                             </Grid>
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Binaries" Foreground="#72C6FF" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Binaries" Foreground="#9AD7FF" FontWeight="SemiBold"/>
                                         <TextBlock Name="EnabledBinaries" FontSize="18" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                     
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
-                                <Border Background="#25272D" CornerRadius="8" Padding="20,16" Margin="0,0,0,12">
+                                <Border Style="{StaticResource GlassPanel}">
                                     <DockPanel>
-                                        <Border Width="52" Height="52" CornerRadius="12" Background="#1E3851" Margin="0,0,16,0">
+                                        <Border Style="{StaticResource IconTile}">
                                             <Grid>
                                                 <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#93D5FF" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center" Text="&#xE9E9;">
                                                 </TextBlock>
@@ -243,7 +274,7 @@
                                             </Grid>
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Presets" Foreground="#72C6FF" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Presets" Foreground="#9AD7FF" FontWeight="SemiBold"/>
                                         <TextBlock Name="EnabledPresets" FontSize="18" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                     
                                         </StackPanel>

@@ -200,6 +200,7 @@
       <DependentUpon>GamesView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Preferences.xaml.cs" />
+    <Compile Include="Views\WindowMaterial.cs" />
     <Compile Include="Views\RowGrip.cs" />
     <Page Include="Views\Preferences.xaml"><Generator>MSBuild:Compile</Generator></Page>
     <Compile Include="Views\MainView.xaml.cs">

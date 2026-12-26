@@ -14,7 +14,7 @@
     <DockPanel Margin="32,28,32,12">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
             <Button DockPanel.Dock="Right" Style="{StaticResource Plus}" ToolTip="Add game" Command="{Binding OpenAddDialogCommand}"/>
-            <TextBlock Text="Games" FontSize="30" FontWeight="SemiBold"/>
+            <TextBlock Text="Games" Style="{StaticResource PageHeading}"/>
         </DockPanel>
         
         

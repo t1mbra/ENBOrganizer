@@ -76,9 +76,9 @@ namespace ENBOrganizer.App.ViewModels
 
             CurrentPageViewModel = PageViewModels[0];
 
-            OpenENBBinariesLinkCommand = new RelayCommand(OpenENBBinariesLink);
-            OpenNexusLinkCommand = new RelayCommand(OpenNexusLink);
-            OpenGitHubLinkCommand = new RelayCommand(OpenGitHubLink);
+            OpenENBBinariesLinkCommand = Link("http://enbdev.com/download.htm");
+            OpenNexusLinkCommand = Link("https://www.nexusmods.com/profile/Skoomacao");
+            OpenGitHubLinkCommand = Link("https://github.com/t1mbra/ENBOrganizer");
             OpenAboutDialogCommand = new RelayCommand(OpenAboutDialog);
 
             MessengerInstance.Register<DialogMessage>(this, OnDialogMessage);
@@ -151,40 +151,13 @@ namespace ENBOrganizer.App.ViewModels
             catch (Exception) { }
         }
 
-        private void OpenGitHubLink()
+        private ICommand Link(string address)
         {
-            try
+            return new RelayCommand(() =>
             {
-                Process.Start("https://github.com/t1mbra/ENBOrganizer");
-            }
-            catch (Exception)
-            {
-                _dialogService.ShowErrorDialog("Unable to open GitHub page. Visit https://github.com/t1mbra/ENBOrganizer in your browser.");
-            }
-        }
-
-        private void OpenNexusLink()
-        {
-            try
-            {
-                Process.Start("https://www.nexusmods.com/profile/Skoomacao");
-            }
-            catch (Exception)
-            {
-                _dialogService.ShowErrorDialog("Unable to open Nexus page. Visit https://www.nexusmods.com/profile/Skoomacao in your browser.");
-            }
-        }
-
-        private void OpenENBBinariesLink()
-        {
-            try
-            {
-                Process.Start("http://enbdev.com/download.htm");
-            }
-            catch (Exception)
-            {
-                _dialogService.ShowErrorDialog("Unable to open ENB page. Visit http://enbdev.com/download.htm in your browser.");
-            }
+                try { Process.Start(address); }
+                catch (Exception) { _dialogService.ShowErrorDialog("Unable to open " + address); }
+            });
         }
 
         private void OnDialogMessage(DialogMessage message)

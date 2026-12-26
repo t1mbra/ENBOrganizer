@@ -42,16 +42,10 @@ namespace ENBOrganizer.App
 
         static string LaunchCommand { get { return "\"" + typeof(App).Assembly.Location + "\""; } }
 
-        [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
-
         public Preferences()
         {
             InitializeComponent();
-            SourceInitialized += (s,e) => {
-                int dark = 1;
-                DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(this).Handle,20,ref dark,4);
-            };
+            WindowMaterial.Attach(this);
             using (var key = Registry.CurrentUser.OpenSubKey(RunKey))
                 Startup.IsChecked = key != null && (string)key.GetValue(Entry) == LaunchCommand;
             Minimise.IsChecked = Current.Minimize;

@@ -24,7 +24,7 @@
                     Click="BrowseButton_Click" Grid.Row="3" Grid.Column="1" />
 
             <Popup Name="AddPopup" StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=BrowseButton}" Grid.Row="3" Grid.Column="1" VerticalOffset="5">
-                    <Border Background="#22252B" BorderBrush="#464D56" BorderThickness="1" CornerRadius="9" Padding="8" Width="280">
+                    <Border Background="{StaticResource FlyoutSurface}" BorderBrush="{StaticResource PanelEdge}" BorderThickness="1" CornerRadius="9" Padding="8" Width="280">
                         <StackPanel>
                             <Button Content="Choose folder" Height="50" Style="{StaticResource Action}" Command="{Binding BrowseForDirectoryCommand}" Click="Button_Click"/>
                             <Button Content="Choose ZIP archive" Height="50" Margin="0,6,0,0" Style="{StaticResource Action}" Command="{Binding BrowseForArchiveCommand}" Click="Button_Click"/>

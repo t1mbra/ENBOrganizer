@@ -2,7 +2,6 @@
 using System.Windows;
 using System.Linq;
 using System.Windows.Controls;
-using System.Runtime.InteropServices;
 using System;
 using ENBOrganizer.App.ViewModels;
 
@@ -40,15 +39,8 @@ namespace ENBOrganizer.App
                 if (args.PropertyName == "CurrentGame")
                     Dispatcher.BeginInvoke(new Action(RefreshDashboard));
             };
-            SourceInitialized += (sender, args) =>
-            {
-                int dark = 1;
-                DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(this).Handle, 20, ref dark, 4);
-            };
+            WindowMaterial.Attach(this);
         }
-
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
         private string availableUpdate;
         private bool checking, installing;
@@ -98,12 +90,6 @@ namespace ENBOrganizer.App
             }
         }
 
-        private void OpenAuthor(object sender, RoutedEventArgs e)
-        {
-            try { System.Diagnostics.Process.Start("https://github.com/t1mbra"); }
-            catch (Exception ex) { MessageBox.Show(this,ex.Message,"GitHub"); }
-        }
-
         private void RefreshGames()
         {
             var games = ((ViewModelLocator)FindResource("ViewModelLocator")).GamesViewModel.Models;
@@ -121,12 +107,12 @@ namespace ENBOrganizer.App
             var menu = new System.Windows.Controls.Primitives.Popup {
                 PlacementTarget = anchor, StaysOpen = false,
                 Placement = anchor == CurrentGameButton ? System.Windows.Controls.Primitives.PlacementMode.Top : System.Windows.Controls.Primitives.PlacementMode.Bottom,
-                Child = new Border { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(62,68,78)), Padding = new Thickness(1),
+                Child = new Border { Background = (System.Windows.Media.Brush)FindResource("FlyoutSurface"), Padding = new Thickness(1),
                     Child = new ScrollViewer { Width = 204, MaxHeight = 310, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = panel } }
             };
             foreach (var game in games)
             {
-                var row = new Button { Style = (Style)FindResource("Action"), Height = 44, Content = new TextBlock { Text=game.Name, Width=146, TextTrimming=TextTrimming.CharacterEllipsis }, ToolTip = game.Name };
+                var row = new Button { Style = (Style)FindResource("Action"), Height = 44, ToolTip = game.Name };
                 var line = new StackPanel { Orientation=Orientation.Horizontal, Width=168 };
                 var icon = new Image { Width=28, Height=28, Margin=new Thickness(0,0,10,0) };
                 icon.SetBinding(Image.SourceProperty, new System.Windows.Data.Binding("ExecutablePath") {

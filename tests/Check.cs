@@ -178,10 +178,26 @@ class Check {
             var menuPng = new PngBitmapEncoder();
             menuPng.Frames.Add(BitmapFrame.Create(menuBmp));
             using(var output = File.Create("screens/add.png")) menuPng.Save(output);
+            var info = (Button)window.FindName("InfoButton");
+            info.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(delegate {}));
+            var menu = info.ContextMenu;
+            menu.UpdateLayout();
+            if (!menu.IsOpen || menu.Items.Count != 6) throw new Exception("Info menu did not open");
+            var github = (MenuItem)menu.Items[1];
+            if ((string)github.Header != "GitHub" || github.Command == null || ((MenuItem)menu.Items[0]).Command == null)
+                throw new Exception("Missing project links");
+            var menuImage = new RenderTargetBitmap((int)menu.ActualWidth,(int)menu.ActualHeight,96,96,PixelFormats.Pbgra32);
+            menuImage.Render(menu);
+            var menuEncoder = new PngBitmapEncoder();
+            menuEncoder.Frames.Add(BitmapFrame.Create(menuImage));
+            using(var output = File.Create("screens/info.png")) menuEncoder.Save(output);
+            menu.IsOpen=false;
+            Console.WriteLine("Info menu and project commands verified");
             var prefs = new Preferences { Owner = window };
             prefs.Show();
             prefs.UpdateLayout();
-            var shot = new RenderTargetBitmap(590,575,96,96,PixelFormats.Pbgra32);
+            var shot = new RenderTargetBitmap(590,640,96,96,PixelFormats.Pbgra32);
             shot.Render(prefs);
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(shot));

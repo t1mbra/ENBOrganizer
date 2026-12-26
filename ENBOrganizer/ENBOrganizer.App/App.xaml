@@ -52,8 +52,49 @@
                 <Setter Property="MaxLength" Value="260" />
             </Style>
 
+            <SolidColorBrush x:Key="OpaqueBase" Color="#121922"/>
+            <LinearGradientBrush x:Key="GlassTint" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Offset="0" Color="#AC142334"/>
+                <GradientStop Offset="0.58" Color="#B8101722"/>
+                <GradientStop Offset="1" Color="#BF10151E"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="PanelSurface" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Offset="0" Color="#99405264"/>
+                <GradientStop Offset="1" Color="#80303C4C"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="FlyoutSurface" StartPoint="0,0" EndPoint="0.85,1">
+                <GradientStop Offset="0" Color="#F42C3949"/>
+                <GradientStop Offset="1" Color="#F91C2532"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="PanelEdge" StartPoint="0,0" EndPoint=".25,1">
+                <GradientStop Offset="0" Color="#35F0F7FF"/>
+                <GradientStop Offset="1" Color="#13CCE4FF"/>
+            </LinearGradientBrush>
+            <Style x:Key="GlassPanel" TargetType="Border">
+                <Setter Property="Background" Value="{StaticResource PanelSurface}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource PanelEdge}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Padding" Value="20,17"/>
+                <Setter Property="Margin" Value="0,0,0,12"/>
+                <Setter Property="CornerRadius" Value="12"/>
+            </Style>
+            <Style x:Key="IconTile" TargetType="Border">
+                <Setter Property="Width" Value="50"/>
+                <Setter Property="Height" Value="50"/>
+                <Setter Property="Margin" Value="0,0,16,0"/>
+                <Setter Property="CornerRadius" Value="12"/>
+                <Setter Property="Background" Value="#50477FB2"/>
+                <Setter Property="BorderBrush" Value="#305CB9FF"/>
+                <Setter Property="BorderThickness" Value="1"/>
+            </Style>
+            <Style x:Key="PageHeading" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="28"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Foreground" Value="#F2F7FF"/>
+            </Style>
             <Style x:Key="Action" TargetType="Button">
-                <Setter Property="Background" Value="#34383F"/>
+                <Setter Property="Background" Value="#28D0E3FF"/>
                 <Setter Property="Foreground" Value="#F6F7F9"/>
                 <Setter Property="FontFamily" Value="Segoe UI"/>
                 <Setter Property="FontSize" Value="14"/>
@@ -63,7 +104,7 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
-                            <Border Background="{TemplateBinding Background}" CornerRadius="5">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="7">
                                 <Grid>
                                     <Border Name="Feedback" CornerRadius="5" BorderThickness="2"/>
                                     <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
@@ -94,19 +135,18 @@
             </Style>
             <Style x:Key="Plus" TargetType="Button" BasedOn="{StaticResource GlyphAction}">
                 <Setter Property="Content" Value="&#xE710;"/>
-                <Setter Property="Background" Value="#164772"/>
-                <Setter Property="Foreground" Value="#93D5FF"/>
+                <Setter Property="Background" Value="#405DAFFF"/>
+                <Setter Property="Foreground" Value="#ADDEFF"/>
                 <Setter Property="FontSize" Value="20"/>
                 <Setter Property="Width" Value="40"/>
                 <Setter Property="Height" Value="40"/>
             </Style>
-            <Style x:Key="LibraryRow" TargetType="Border">
-                <Setter Property="Background" Value="#25282E"/>
+            <Style x:Key="LibraryRow" TargetType="Border" BasedOn="{StaticResource GlassPanel}">
                 <Setter Property="Padding" Value="14,12"/>
-                <Setter Property="Margin" Value="0,0,0,6"/>
-                <Setter Property="CornerRadius" Value="7"/>
+                <Setter Property="Margin" Value="0,0,0,8"/>
+                <Setter Property="CornerRadius" Value="10"/>
                 <Style.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#2C3037"/></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#B93B5067"/></Trigger>
                 </Style.Triggers>
             </Style>
             <ResourceDictionary.MergedDictionaries>

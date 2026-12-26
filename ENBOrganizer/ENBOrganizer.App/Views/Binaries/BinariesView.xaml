@@ -14,7 +14,7 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
             <Button DockPanel.Dock="Right" Style="{StaticResource Plus}" ToolTip="Add binary" Command="{Binding OpenAddDialogCommand}"/>
             <Button DockPanel.Dock="Right" Style="{StaticResource GlyphAction}" Content="&#xE7E8;" ToolTip="Disable all" Command="{Binding DisableAllCommand}" Margin="0,0,8,0"/>
-            <TextBlock Text="Binaries" FontSize="30" FontWeight="SemiBold"/>
+            <TextBlock Text="Binaries" Style="{StaticResource PageHeading}"/>
         </DockPanel>
         
         

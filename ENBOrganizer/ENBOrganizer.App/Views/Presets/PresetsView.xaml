@@ -16,13 +16,13 @@
             <Button DockPanel.Dock="Right" Style="{StaticResource Plus}" ToolTip="Add preset" Name="AddButton" Click="AddButton_Click"/>
             <Button DockPanel.Dock="Right" Style="{StaticResource GlyphAction}" Content="&#xE7E8;" ToolTip="Disable all" Command="{Binding DisableAllCommand}" Margin="0,0,8,0"/>
             <Button DockPanel.Dock="Right" Style="{StaticResource GlyphAction}" Content="&#xE9E9;" ToolTip="Global enblocal.ini" Command="{Binding AddGlobalEnbLocalCommand}"/>
-            <TextBlock Text="Presets" FontSize="30" FontWeight="SemiBold"/>
+            <TextBlock Text="Presets" Style="{StaticResource PageHeading}"/>
         </DockPanel>
         <Popup Name="AddPopup" StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=AddButton}" VerticalOffset="5">
-            <Border Width="328" Background="#22252B" BorderBrush="#464D56" BorderThickness="1" CornerRadius="9" Padding="8">
+            <Border Width="328" Background="{StaticResource FlyoutSurface}" BorderBrush="{StaticResource PanelEdge}" BorderThickness="1" CornerRadius="9" Padding="8">
                 <StackPanel KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="PopupKey">
                     <TextBlock Text="Presets" Margin="12,8,0,10" Foreground="#F6F7F9" FontSize="17" FontWeight="SemiBold"/>
-                    <Button Name="FirstOption" Style="{StaticResource Action}" Height="64" Margin="0,2" Padding="0" Background="#292D34" Command="{Binding OpenAddDialogCommand}" Click="Button_Click">
+                    <Button Name="FirstOption" Style="{StaticResource Action}" Height="64" Margin="0,2" Padding="0" Background="#14C9E6FF" Command="{Binding OpenAddDialogCommand}" Click="Button_Click">
                         <DockPanel Width="286">
                             <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#72C6FF" Width="36" VerticalAlignment="Center" FontSize="19" Text="&#xE8DA;"/>
                             <StackPanel>
@@ -31,7 +31,7 @@
                             </StackPanel>
                         </DockPanel>
                     </Button>
-                    <Button  Style="{StaticResource Action}" Height="64" Margin="0,2" Padding="0" Background="#292D34" Command="{Binding ImportInstalledFilesCommand}" Click="Button_Click">
+                    <Button  Style="{StaticResource Action}" Height="64" Margin="0,2" Padding="0" Background="#14C9E6FF" Command="{Binding ImportInstalledFilesCommand}" Click="Button_Click">
                         <DockPanel Width="286">
                             <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#72C6FF" Width="36" VerticalAlignment="Center" FontSize="19" Text="&#xE896;"/>
                             <StackPanel>
@@ -40,7 +40,7 @@
                             </StackPanel>
                         </DockPanel>
                     </Button>
-                    <Button  Style="{StaticResource Action}" Height="64" Margin="0,2" Padding="0" Background="#292D34" Command="{Binding OpenAddENBoostPresetCommand}" Click="Button_Click">
+                    <Button  Style="{StaticResource Action}" Height="64" Margin="0,2" Padding="0" Background="#14C9E6FF" Command="{Binding OpenAddENBoostPresetCommand}" Click="Button_Click">
                         <DockPanel Width="286">
                             <TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#72C6FF" Width="36" VerticalAlignment="Center" FontSize="19" Text="&#xE9E9;"/>
                             <StackPanel>
@@ -82,7 +82,7 @@
                                         <TextBlock FontWeight="SemiBold" FontSize="16" Text="{Binding Name}" TextWrapping="Wrap" ToolTip="{Binding Description}"/>
                                         
                                         <TextBlock Text="{Binding Binary.Name, StringFormat='Binary: {0}'}" Foreground="#C3CBD5" TextWrapping="Wrap"/>
-                                        <TextBlock Style="{StaticResource CollapsibleTextBlock}" Text="{Binding Description}" Visibility="Collapsed" TextWrapping="Wrap" Foreground="#C3CBD5"/>
+
                                         <CheckBox ToolTip="Use global enblocal.ini" Content="enblocal.ini" Margin="0,8,0,4" IsChecked="{Binding IsGlobalENBLocalEnabled, Mode=OneWay}" Command="{Binding DataContext.SwitchGlobalENBLocalCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <Image Source="{Binding ImagePath}" HorizontalAlignment="Left" MaxHeight="128" Stretch="Uniform"/>
                                     </StackPanel>
