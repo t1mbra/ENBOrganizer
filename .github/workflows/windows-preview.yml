@@ -57,6 +57,41 @@ jobs:
           Copy-Item 'ENB Organizer.exe.config' Check.exe.config
           ./Check.exe
           if ($LASTEXITCODE) { throw 'UI check failed' }
+      - name: Portable restart and cleanup
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Copy-Item dist portable -Recurse
+          $target=(Resolve-Path portable).Path
+          $exe=Join-Path $target 'ENB Organizer.exe'
+          $id=[guid]::NewGuid().ToString('N')
+          $work=Join-Path $target ".enb-update-$id"
+          New-Item -ItemType Directory -Path $work
+          Copy-Item dist "$work/previous" -Recurse
+          Copy-Item dist "$work/next" -Recurse
+          Set-Content "$target/user-marker.txt" "preserve"
+          $signal="ENBUpdate$id"
+          $ready=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::AutoReset,$signal)
+          $parent=Start-Process $exe -WorkingDirectory $target -PassThru
+          try {
+            Start-Sleep 5
+            $parent.Refresh()
+            if ($parent.MainWindowTitle -ne 'ENB Organizer') { throw 'Missing original window' }
+            $helper=Start-Process "$work/previous/ENB Organizer.exe" -WorkingDirectory "$work/previous" -ArgumentList "--apply-update $($parent.Id) $signal" -PassThru
+            if (!$ready.WaitOne(15000)) { throw 'No handoff' }
+            if (!$parent.CloseMainWindow() -or !$parent.WaitForExit(15000)) { throw 'Original application did not close' }
+            if (!$helper.WaitForExit(40000)) { throw 'Updater stalled' }
+            Start-Sleep 5
+            $app=Get-Process -Name 'ENB Organizer' | Where-Object Path -eq $exe
+            if (!$app -or !$app.Responding -or $app.MainWindowTitle -ne 'ENB Organizer') { throw 'Restart failed' }
+            if (Test-Path $work) { Get-ChildItem $work -Recurse; throw 'Temporary files remained' }
+            if ((Get-Content "$target/user-marker.txt") -ne 'preserve') { throw 'Unexpected user file change' }
+            Write-Host 'Portable restart and cleanup verified'
+          } finally {
+            $ready.Dispose()
+            Get-Process -Name 'ENB Organizer' -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$target\*" } | Stop-Process -Force
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: UI-check

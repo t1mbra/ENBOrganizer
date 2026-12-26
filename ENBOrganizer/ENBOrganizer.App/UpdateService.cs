@@ -82,7 +82,7 @@ namespace ENBOrganizer.App
                 if (archive.Entries.Count!=Files.Length || archive.Entries.Sum(x=>x.Length)>128*1024*1024)
                     throw new InvalidDataException("Unexpected package layout.");
                 foreach (var name in Files) {
-                    var item=archive.GetEntry(name);
+                    var item=archive.Entries.SingleOrDefault(x=>x.FullName.Replace('\\','/')==name);
                     if (item==null || item.Length==0) throw new InvalidDataException("Missing "+name);
                     item.ExtractToFile(Path.Combine(stage,name));
                 }
@@ -208,6 +208,12 @@ namespace ENBOrganizer.App
                     if(Path.GetFileName(exe)!=Exe || Hash(exe)!=Hash(Path.Combine(Root,Exe))) throw new IOException("Invalid parent.");
                     var target=Path.GetDirectoryName(exe);
                     var work=Directory.GetParent(Root.TrimEnd('\\')).FullName;
+                    Guid token;
+                    if (!Path.GetFileName(work).StartsWith(".enb-update-") ||
+                        !Guid.TryParseExact(Path.GetFileName(work).Substring(12),"N",out token) ||
+                        !String.Equals(Path.GetDirectoryName(work),target,StringComparison.OrdinalIgnoreCase) ||
+                        !String.Equals(Path.GetFileName(Root.TrimEnd('\\')),"previous",StringComparison.OrdinalIgnoreCase))
+                        throw new IOException("Unexpected updater location.");
                     using (var ready=EventWaitHandle.OpenExisting(args[3])) ready.Set();
                     if(!parent.WaitForExit(30000)) throw new IOException("Close ENB Organizer and try again.");
                     Install(target,Path.Combine(work,"next"),Root,()=>{
