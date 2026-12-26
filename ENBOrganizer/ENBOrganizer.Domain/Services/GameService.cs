@@ -44,7 +44,10 @@ namespace ENBOrganizer.Domain.Services
         public void Rename(Game unmodifiedGame, Game modifiedGame)
         {
             foreach (Preset preset in _presetService.GetByGame(unmodifiedGame))
+            {
                 preset.Game = modifiedGame;
+                if (preset.Binary != null) preset.Binary.Game = modifiedGame;
+            }
 
             foreach (Binary binary in _binaryService.GetByGame(unmodifiedGame))
                 binary.Game = modifiedGame;
@@ -52,6 +55,7 @@ namespace ENBOrganizer.Domain.Services
             _presetService.SaveChanges();
             _binaryService.SaveChanges();
 
+            if (string.Equals(unmodifiedGame.Name,modifiedGame.Name,StringComparison.OrdinalIgnoreCase)) return;
             if (!string.IsNullOrEmpty(Game.PresetsRoot) && unmodifiedGame.PresetsDirectory.Exists)
                 unmodifiedGame.PresetsDirectory.Rename(modifiedGame.Name);
             if (!string.IsNullOrEmpty(Game.BinariesRoot) && unmodifiedGame.BinariesDirectory.Exists)

@@ -216,6 +216,13 @@ class Check {
             if (!File.Exists(marker) || File.ReadAllText(Path.Combine(target.Binaries,trial.Name,"test.txt"))!="sample") throw new Exception("Copy failed");
             try { Preferences.CopyLibraries(target,new[]{trial}); throw new Exception("Unexpected overwrite"); }
             catch(IOException) { Console.WriteLine("Copy verified, repeat blocked"); }
+            var relocated=new ENBOrganizer.Domain.Entities.Game(trial.Name,Path.GetFullPath("ENB Organizer.exe"));
+            Type gamesPage=((object)vm.PageViewModels[1]).GetType().BaseType;
+            dynamic gamesService=gamesPage.GetProperty("DataService",System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(vm.PageViewModels[1],null);
+            gamesService.Rename(trial,relocated);
+            if(vm.PageViewModels[2].Models[0].Game.ExecutablePath!=relocated.ExecutablePath || vm.PageViewModels[3].Models[0].Game.ExecutablePath!=relocated.ExecutablePath)
+                throw new Exception("Stale game location");
+            Console.WriteLine("Game path re-link verified");
             TestFiles();
             TestUpdates();
             window.Close();

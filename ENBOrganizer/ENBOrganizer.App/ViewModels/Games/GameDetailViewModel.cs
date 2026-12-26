@@ -1,4 +1,5 @@
-﻿using ENBOrganizer.App.Messages;
+using System.Linq;
+using ENBOrganizer.App.Messages;
 using ENBOrganizer.Domain.Entities;
 using ENBOrganizer.Domain.Exceptions;
 using ENBOrganizer.Domain.Services;
@@ -90,10 +91,9 @@ namespace ENBOrganizer.App.ViewModels.Games
                 return;
 
             ENBOrganizer.Domain.Deployment.RequireInactive(_existingGame);
-            bool updateCurrentGame = _settingsService.CurrentGame.Equals(_existingGame);
+            bool updateCurrentGame = _existingGame.Equals(_settingsService.CurrentGame);
 
-            if (!_existingGame.Name.EqualsIgnoreCase(newGame.Name))
-                _gameService.Rename(_existingGame, newGame);
+            _gameService.Rename(_existingGame, newGame);
 
             _existingGame.Name = newGame.Name;
             _existingGame.ExecutablePath = newGame.ExecutablePath;
@@ -106,10 +106,10 @@ namespace ENBOrganizer.App.ViewModels.Games
 
         private bool ShouldEdit(Game newGame)
         {
-            if (_existingGame.Equals(newGame))
+            if (_existingGame.Equals(newGame) && _existingGame.ExecutablePath.EqualsIgnoreCase(newGame.ExecutablePath))
                 return false;
 
-            if (_gameService.Items.Contains(newGame))
+            if (_gameService.Items.Any(g => !object.ReferenceEquals(g, _existingGame) && g.Equals(newGame)))
             {
                 _dialogService.ShowErrorDialog("This game already exists.");
                 return false;
@@ -125,7 +125,7 @@ namespace ENBOrganizer.App.ViewModels.Games
             if (string.IsNullOrWhiteSpace(gameFilePath))
                 return;
 
-            Name = Path.GetFileNameWithoutExtension(gameFilePath);
+            if (_existingGame == null) Name = Path.GetFileNameWithoutExtension(gameFilePath);
             ExecutablePath = gameFilePath;
         }
 

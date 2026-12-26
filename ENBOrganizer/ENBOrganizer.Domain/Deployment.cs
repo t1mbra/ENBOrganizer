@@ -246,6 +246,13 @@ namespace ENBOrganizer.Domain
         public static void RequireInactive(Game game)
         {
             if (!Directory.Exists(Storage(game))) return;
+            if (!game.ExecutableDirectory.Exists) {
+                var store=Storage(game);
+                var manifest=Path.Combine(store,"manifest.xml");
+                if (File.Exists(Path.Combine(store,"pending.xml")) || (File.Exists(manifest) && Read(manifest).Enabled.Count>0))
+                    throw new IOException("Restore the original game folder before changing active deployments.");
+                return;
+            }
             using (var session=new Deployment(game))
                 if (session.state.Enabled.Count>0) throw new IOException("Disable active files before editing or deleting this game.");
         }
