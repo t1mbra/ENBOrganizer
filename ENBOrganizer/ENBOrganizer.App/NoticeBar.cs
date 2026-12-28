@@ -14,7 +14,11 @@ namespace ENBOrganizer.App
 
     public sealed class NoticeBar : Border
     {
-        private readonly Queue<Tuple<string,NoticeKind>> pending = new Queue<Tuple<string,NoticeKind>>();
+        private readonly Queue<Tuple<string,NoticeKind,Action>> pending = new Queue<Tuple<string,NoticeKind,Action>>();
+        private readonly Button undo=new Button { Content="Undo", Foreground=Brushes.White,
+            Background=new SolidColorBrush(Color.FromArgb(42,255,255,255)), Padding=new Thickness(10,4,10,4),
+            VerticalAlignment=VerticalAlignment.Center, BorderThickness=new Thickness(0) };
+        private Action action;
         private readonly DispatcherTimer timer = new DispatcherTimer();
         private readonly TextBlock symbol = new TextBlock { FontFamily=new FontFamily("Segoe MDL2 Assets"), FontSize=19, Margin=new Thickness(4,6,12,0) };
         private readonly TextBlock label = new TextBlock { FontWeight=FontWeights.SemiBold, FontSize=14 };
@@ -41,6 +45,14 @@ namespace ENBOrganizer.App
             close.Click+=(s,e)=>Dismiss();
             DockPanel.SetDock(close,Dock.Right);
             panel.Children.Add(close);
+            DockPanel.SetDock(undo,Dock.Right);
+            panel.Children.Add(undo);
+            undo.Click+=(s,e)=>{
+                var callback=action;
+                Dismiss();
+                try { callback?.Invoke(); }
+                catch(Exception ex) { Show(ex.Message,NoticeKind.Error); }
+            };
             panel.Children.Add(symbol);
             var content=new StackPanel { Margin=new Thickness(0,2,6,0) };
             content.Children.Add(label);
@@ -54,7 +66,7 @@ namespace ENBOrganizer.App
             PreviewKeyDown+=(s,e)=>{ if(e.Key==Key.Escape) { Dismiss(); e.Handled=true; } };
         }
 
-        public static void Show(string text, NoticeKind kind=NoticeKind.Info, Window owner=null)
+        public static void Show(string text, NoticeKind kind=NoticeKind.Info, Window owner=null, Action onUndo=null)
         {
             var app=Application.Current;
             if (app==null || String.IsNullOrWhiteSpace(text)) return;
@@ -62,7 +74,7 @@ namespace ENBOrganizer.App
                 var target=owner ?? app.MainWindow;
                 var bar=target?.FindName("Notifications") as NoticeBar;
                 if (bar==null) return;
-                bar.pending.Enqueue(Tuple.Create(text,kind));
+                bar.pending.Enqueue(Tuple.Create(text,kind,onUndo));
                 if (bar.Visibility==Visibility.Collapsed) bar.Next();
             }));
         }
@@ -70,6 +82,7 @@ namespace ENBOrganizer.App
         public void Dismiss()
         {
             timer.Stop();
+            action=null;
             BeginAnimation(OpacityProperty,null);
             Visibility=Visibility.Collapsed;
             if (pending.Count>0) Next();
@@ -78,6 +91,8 @@ namespace ENBOrganizer.App
         private void Next()
         {
             var entry=pending.Dequeue();
+            action=entry.Item3;
+            undo.Visibility=action==null?Visibility.Collapsed:Visibility.Visible;
             bool error=entry.Item2==NoticeKind.Error, warning=entry.Item2==NoticeKind.Warning;
             var accent=new SolidColorBrush(error ? Color.FromRgb(255,132,139) :
                 warning ? Color.FromRgb(255,216,99) : Color.FromRgb(117,229,169));
@@ -92,7 +107,7 @@ namespace ENBOrganizer.App
             Visibility=Visibility.Visible;
             if (SystemParameters.ClientAreaAnimation)
                 BeginAnimation(OpacityProperty,new DoubleAnimation(.65,1,TimeSpan.FromMilliseconds(140)));
-            timer.Interval=TimeSpan.FromSeconds(Math.Min(30,(error?12:warning?9:6)+entry.Item1.Length/35));
+            timer.Interval=TimeSpan.FromSeconds(Math.Min(30,(action!=null?18:error?12:warning?9:6)+entry.Item1.Length/35));
             timer.Start();
         }
     }

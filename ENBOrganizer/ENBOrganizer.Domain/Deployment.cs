@@ -273,9 +273,10 @@ namespace ENBOrganizer.Domain
             using (var d=new Deployment(item.Game)) return d.state.Enabled.Contains(Key(item));
         }
 
-        public static bool DisableWithReview(FileSystemEntity item, IEnumerable<FileSystemEntity> active,
-                                             Func<string,bool> confirm, out string report)
+        public static bool DisableWithBackup(FileSystemEntity item, IEnumerable<FileSystemEntity> active,
+                                             out Action restore, out string report)
         {
+            restore=null;
             report=null;
             if (!item.IsEnabled) return false;
             if (!item.Game.ExecutableExists) throw new IOException("Game not found: "+item.Game.ExecutablePath);
@@ -314,22 +315,38 @@ namespace ENBOrganizer.Domain
                     string reason=!Directory.Exists(folder) ? "Library folder missing." :
                         unknown ? "Another active library folder is missing. Remove its stale entry first." :
                         "No exclusive matching files found.";
-                    if (!confirm(item.Name+" · "+reason+"\nClear the active flag only? Game files will stay in place.")) return false;
-                    report="Active flag cleared. Game files were not changed.";
+                    report=reason+" Game files unchanged.";
+                    restore=delegate {};
                     return true;
                 }
                 var backup=Path.Combine(d.vault,"LegacyDisabled",undo.Revision);
-                var preview=String.Join(Environment.NewLine,undo.Files.Take(8).Select(x=>x.Relative));
-                if (!confirm(item.Name+" · No original backup. Matching files may predate this installation.\n"+
-                    "Back up and remove "+undo.Files.Count+" exact match(es) from the game? Shared or changed files kept: "+skipped+
-                    "\n"+preview+(undo.Files.Count>8?"\n…":"")+"\nBackup: "+backup)) return false;
                 foreach(var change in undo.Files) {
                     if (d.Capture(Resolve(d.root,change.Relative))!=change.Original) throw new IOException("File changed: "+change.Relative);
                     Replace(d.Blob(change.Original),Resolve(backup,change.Relative),change.Original);
                 }
                 if (!d.state.Known.Contains(Key(item))) d.state.Known.Add(Key(item));
                 d.Commit(undo);
-                report="Removed "+undo.Files.Count+" matching files. Kept "+skipped+" shared or changed files. Backup: "+backup;
+                string originalKey=Key(item), originalRoot=d.root;
+                restore=()=> {
+                    if (Key(item)!=originalKey || !Match.Equals(item.Game.ExecutableDirectory.FullName,originalRoot))
+                        throw new IOException("Game or item changed. Backup: "+backup);
+                    using(var session=new Deployment(item.Game)) {
+                        if(session.state.Enabled.Contains(originalKey)) throw new IOException("Item is already active.");
+                        var reverse=new FileLedger { Revision=Guid.NewGuid().ToString("N") };
+                        foreach(var change in undo.Files) {
+                            if(session.state.Files.Any(f=>Match.Equals(f.Relative,change.Relative)) ||
+                               File.Exists(Resolve(session.root,change.Relative)))
+                                throw new IOException("Cannot overwrite "+change.Relative+". Backup: "+backup);
+                            if(session.Capture(Resolve(backup,change.Relative))!=change.Original)
+                                throw new IOException("Backup verification failed: "+change.Relative);
+                            reverse.Files.Add(new ManagedPath { Relative=change.Relative,
+                                Layers={new FileLayer { Blob=change.Original }} });
+                        }
+                        session.state.Known.Remove(originalKey);
+                        session.Commit(reverse);
+                    }
+                };
+                if (skipped>0) report="Kept "+skipped+" shared or changed file(s).";
                 return true;
             }
         }

@@ -99,6 +99,7 @@ class Check {
         string digest;
         using(var sha=System.Security.Cryptography.SHA256.Create()) digest=BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(zip))).Replace("-","");
         var version=System.Diagnostics.FileVersionInfo.GetVersionInfo("ENB Organizer.exe").ProductVersion;
+        if(version!="3.1.0") throw new Exception("Incorrect stable version");
         try { UpdateService.Unpack(zip,new string('0',64),version,stage); throw new Exception("Hash not enforced"); } catch(InvalidDataException){}
         foreach(var dir in new[]{stage,backup,target}) UpdateService.Unpack(zip,digest,version,dir);
         var config="ENB Organizer.exe.config";
@@ -171,16 +172,21 @@ class Check {
         ENBOrganizer.Domain.Deployment.SyncFiles(binary,peers,m=>true);
         Expect(local,"edited");
         if (!ghost.FolderMissing || !ENBOrganizer.Domain.Deployment.SyncFiles(ghost,peers,m=>true).Contains("missing")) throw new Exception("Stale row");
-        string note;
-        if(!ENBOrganizer.Domain.Deployment.DisableWithReview(ghost,peers,m=>true,out note)) throw new Exception("Missing folder reset");
+        string note; Action restore;
+        if(!ENBOrganizer.Domain.Deployment.DisableWithBackup(ghost,peers,out restore,out note)) throw new Exception("Missing folder reset");
         ghost.IsEnabled=false;
         Expect(extra,"edited");
-        if(ENBOrganizer.Domain.Deployment.DisableWithReview(binary,peers,m=>false,out note)) throw new Exception("Cancel");
-        Expect(extra,"edited");
-        if(!ENBOrganizer.Domain.Deployment.DisableWithReview(binary,peers,m=>true,out note)) throw new Exception("Legacy disable");
+        if(!ENBOrganizer.Domain.Deployment.DisableWithBackup(binary,peers,out restore,out note)) throw new Exception("Legacy disable");
         if(File.Exists(extra)) throw new Exception("Matching file left");
         var copies=Directory.GetFiles(Path.Combine(ENBOrganizer.Domain.Deployment.Storage(game),"LegacyDisabled"),"legacy.ini",SearchOption.AllDirectories);
         Expect(copies[0],"edited");
+        File.WriteAllText(extra,"later");
+        try { restore(); throw new Exception("Undo overwrote a newer file"); } catch(IOException) {}
+        Expect(extra,"later");
+        File.Delete(extra);
+        restore();
+        Expect(extra,"edited");
+        File.Delete(extra);
         Expect(file,"original");
         File.Delete(local);
         binary.IsEnabled=preset.IsEnabled=false;
@@ -188,9 +194,9 @@ class Check {
         File.WriteAllText(Path.Combine(ghost.Directory.FullName,"shared.ini"),"managed");
         ghost.ChangeState();
         Directory.Delete(ghost.Directory.FullName,true);
-        if (!ENBOrganizer.Domain.Deployment.DisableWithReview(ghost,peers,m=>false,out note)) throw new Exception("Restore without library");
+        if (!ENBOrganizer.Domain.Deployment.DisableWithBackup(ghost,peers,out restore,out note)) throw new Exception("Restore without library");
         Expect(file,"original");
-        Console.WriteLine("Missing peer, cancelled and confirmed legacy disable, backup, shared path and managed recovery verified");
+        Console.WriteLine("Missing peer, legacy disable and undo conflict, backup, shared path and managed recovery verified");
         binary.ChangeState();
         Expect(file,"binary");
         File.WriteAllText(file,"binary tweak");
@@ -373,7 +379,20 @@ class Check {
                 bar.Dismiss();
             }
             if(bar.IsVisible) throw new Exception("Dismiss notification");
-            Console.WriteLine("Notification queue verified");
+            bool clicked=false;
+            NoticeBar.Show("Engine Fixes disabled. Backup saved.",NoticeKind.Info,window,delegate{clicked=true;});
+            window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle,new Action(delegate{}));
+            window.UpdateLayout();
+            var undoShot=new RenderTargetBitmap((int)window.ActualWidth,(int)window.ActualHeight,96,96,PixelFormats.Pbgra32);
+            undoShot.Render(window);
+            var shotEncoder=new PngBitmapEncoder();
+            shotEncoder.Frames.Add(BitmapFrame.Create(undoShot));
+            using(var output=File.Create("screens/undo.png")) shotEncoder.Save(output);
+            foreach(var b in Buttons(bar)) if((b.Content as string)=="Undo" && b.IsVisible) {
+                b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); break;
+            }
+            if(!clicked || bar.IsVisible) throw new Exception("Undo button");
+            Console.WriteLine("Notification queue and Undo verified");
             var prefs = new Preferences { Owner = window };
             prefs.Show();
             prefs.UpdateLayout();

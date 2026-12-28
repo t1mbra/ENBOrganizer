@@ -93,11 +93,22 @@ namespace ENBOrganizer.App.ViewModels
         private bool DisableOne(TEntity item)
         {
             string note;
-            if (!ENBOrganizer.Domain.Deployment.DisableWithReview(item,ActiveItems(),Confirm,out note)) return false;
+            Action restore;
+            if (!ENBOrganizer.Domain.Deployment.DisableWithBackup(item,ActiveItems(),out restore,out note)) return false;
             item.IsEnabled=false;
             try { DataService.SaveChanges(); }
             catch { item.IsEnabled=true; ENBOrganizer.Domain.Deployment.Reconcile(item.Game,new[]{item}); throw; }
-            if (note!=null) _dialogService.ShowWarningDialog(note);
+            if (restore!=null) {
+                string message=item.Name+" disabled."+(note==null?" Backup saved.":" "+note);
+                NoticeBar.Show(message,note==null?NoticeKind.Info:NoticeKind.Warning,null,()=>{
+                    if (item.IsEnabled || !Models.Any(x=>ReferenceEquals(x,item)))
+                        throw new InvalidOperationException("The selected game or item changed.");
+                    restore();
+                    item.IsEnabled=true;
+                    DataService.SaveChanges();
+                    _dialogService.ShowInfoDialog(item.Name+" restored.");
+                });
+            } else _dialogService.ShowInfoDialog(item.Name+" disabled.");
             return true;
         }
 
