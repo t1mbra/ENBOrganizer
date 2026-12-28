@@ -113,6 +113,34 @@ class Check {
         Console.WriteLine("Update version, integrity, rollback, preservation and missing game checks passed");
     }
 
+    static void TestLegacySync(ENBOrganizer.Domain.Entities.Binary binary, ENBOrganizer.Domain.Entities.Preset preset, string root)
+    {
+        binary.IsEnabled=preset.IsEnabled=true;
+        var active=new ENBOrganizer.Domain.Entities.FileSystemEntity[] { binary,preset };
+        foreach(var item in active) {
+            var name=item.Name+".ini";
+            var dest=Path.Combine(item.Directory.FullName,name);
+            var gameFile=Path.Combine(root,name);
+            File.WriteAllText(dest,"previous");
+            File.WriteAllText(gameFile,"edited");
+            ENBOrganizer.Domain.Deployment.SyncFiles(item,active,m=>false);
+            Expect(dest,"previous");
+            ENBOrganizer.Domain.Deployment.SyncFiles(item,active,m=>true);
+            Expect(dest,"edited");
+            Expect(gameFile,"edited");
+            Expect(Path.Combine(item.Directory.FullName,"shared.ini"),item==binary?"binary":"preset");
+            var backup=Directory.GetFiles(Path.Combine(ENBOrganizer.Domain.Deployment.Storage(item.Game),"LibrarySync"),name,SearchOption.AllDirectories);
+            Expect(backup[0],"previous");
+            ENBOrganizer.Domain.Deployment.SyncFiles(item,active,m=>{throw new Exception("Repeated import");});
+            File.Delete(dest);
+            File.Delete(gameFile);
+        }
+        Expect(Path.Combine(root,"shared.ini"),"original");
+        if(File.Exists(Path.Combine(ENBOrganizer.Domain.Deployment.Storage(binary.Game),"manifest.xml"))) throw new Exception("Synthetic originals");
+        binary.IsEnabled=preset.IsEnabled=false;
+        Console.WriteLine("Legacy Sync: binary, preset, cancel, backup, repeat and collision verified");
+    }
+
     static void TestFiles() {
         var root=Path.GetFullPath("MockGame");
         Directory.CreateDirectory(Path.Combine(root,"effects"));
@@ -132,6 +160,7 @@ class Check {
         File.WriteAllText(Path.Combine(root,"effects","mine.ini"),"untouched");
         Directory.CreateDirectory(Path.Combine(preset.Directory.FullName,"effects"));
         File.WriteAllText(Path.Combine(preset.Directory.FullName,"effects","new.fx"),"effect");
+        TestLegacySync(binary,preset,root);
         binary.ChangeState();
         Expect(file,"binary");
         File.WriteAllText(file,"binary tweak");

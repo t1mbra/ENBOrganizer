@@ -264,20 +264,105 @@ namespace ENBOrganizer.Domain
         }
         public static void Sync(FileSystemEntity item)
         {
+            SyncFiles(item, null, null);
+        }
+
+        // Untracked installations can be imported into the library only with user approval.
+        // Never reconstruct the deployment ledger or infer pre-install originals from live files.
+        public static string SyncFiles(FileSystemEntity item, IEnumerable<FileSystemEntity> active,
+                                       Func<string,bool> confirm)
+        {
             if (!item.Game.ExecutableExists) throw new IOException("Game not found: " + item.Game.ExecutablePath);
             using (var session=new Deployment(item.Game)) {
-                int count=0;
+                string key=Key(item), folder=item.Directory.FullName;
+                if (Below(folder,session.root) || Below(session.root,folder) ||
+                    Below(folder,session.vault) || Below(session.vault,folder))
+                    throw new IOException("Keep the library separate from game files and backups.");
+                RejectLink(folder);
+                if (!session.state.Known.Contains(key)) {
+                    if (!item.IsEnabled || active==null || confirm==null)
+                        throw new IOException("No deployment record. Use Sync in ENB Organizer to review matching files.");
+                    return session.ImportMatches(item,active,confirm);
+                }
+                int count=0, missing=0, covered=0;
                 foreach (var entry in session.state.Files) {
                     var layer=entry.Layers.Last();
-                    if (layer.Owner!=Key(item) || !layer.Direct) continue;
-                    var dest=Resolve(item.Directory.FullName,entry.Relative);
+                    if (layer.Owner!=key || !layer.Direct) {
+                        if (entry.Layers.Any(l=>l.Owner==key && l.Direct)) covered++;
+                        continue;
+                    }
+                    var dest=Resolve(folder,entry.Relative);
                     var id=session.Capture(Resolve(session.root,entry.Relative));
-                    if (id==null) continue;
+                    if (id==null) { missing++; continue; }
                     Replace(session.Blob(id),dest,id);
                     count++;
                 }
-                if (count==0) throw new IOException("No active files belong to this item.");
+                return Summary(count,missing,covered);
             }
+        }
+
+        static string Summary(int count,int missing,int covered)
+        {
+            return String.Format("Synced: {0} · Missing: {1} · Shared or overridden: {2}",count,missing,covered);
+        }
+
+        string ImportMatches(FileSystemEntity item, IEnumerable<FileSystemEntity> active, Func<string,bool> confirm)
+        {
+            string folder=item.Directory.FullName;
+            var blocked=new HashSet<string>(state.Files.Select(f=>f.Relative),Match);
+            var peers=active.Where(x=>x.IsEnabled && Match.Equals(x.Game.ExecutableDirectory.FullName,root)).ToArray();
+            if (!peers.Any(x=>ReferenceEquals(x,item))) throw new IOException("Refresh the active game before syncing.");
+            foreach (var peer in peers) {
+                if (!ReferenceEquals(peer,item)) BlockFolder(peer.Directory.FullName,blocked);
+                var preset=peer as Preset;
+                if (preset==null) continue;
+                if (preset.Binary!=null) BlockFolder(preset.Binary.Directory.FullName,blocked);
+                if (preset.IsGlobalENBLocalEnabled) blocked.Add(preset.Game.GlobalENBLocalFile.Name);
+            }
+            int missing=0, covered=0, same=0;
+            var changes=new List<ManagedPath>();
+            foreach (var file in Walk(folder)) {
+                string relative=file.Substring(folder.TrimEnd('\').Length+1);
+                if (blocked.Contains(relative)) { covered++; continue; }
+                var live=Resolve(root,relative);
+                if (Match.Equals(live,Path.GetFullPath(item.Game.ExecutablePath))) { covered++; continue; }
+                if (!File.Exists(live)) { missing++; continue; }
+                string oldId, newId;
+                using (var input=File.OpenRead(file)) oldId=Hash(input);
+                using (var input=File.OpenRead(live)) newId=Hash(input);
+                if (oldId==newId) { same++; continue; }
+                changes.Add(new ManagedPath { Relative=relative, Original=oldId, Layers={new FileLayer { Blob=newId }} });
+            }
+            string report=" · Unchanged: "+same;
+            if (changes.Count==0) return Summary(0,missing,covered)+report;
+            string backup=Path.Combine(vault,"LibrarySync",Guid.NewGuid().ToString("N"));
+            string preview=String.Join(Environment.NewLine,changes.Take(6).Select(c=>c.Relative));
+            if (changes.Count>6) preview+=Environment.NewLine+"…";
+            if (!confirm(item.Name+" has no deployment record. File ownership cannot be verified.\n"+
+                "Copy "+changes.Count+" changed game file(s) into the library?\n\n"+preview+
+                "\n\nCurrent library files will be backed up in:\n"+backup+"\nGame files will not change."))
+                return "Skipped by user.";
+            foreach (var change in changes) {
+                string dest=Resolve(folder,change.Relative);
+                if (Capture(dest)!=change.Original) throw new IOException("Library changed: "+dest);
+                Replace(Blob(change.Original),Resolve(backup,change.Relative),change.Original);
+            }
+            foreach (var change in changes) {
+                var id=Capture(Resolve(root,change.Relative));
+                if (id!=change.Layers[0].Blob) throw new IOException("Game file changed: "+change.Relative);
+            }
+            foreach (var change in changes) {
+                var dest=Resolve(folder,change.Relative);
+                if (Capture(dest)!=change.Original) throw new IOException("Library changed: "+dest);
+                var id=change.Layers[0].Blob;
+                Replace(Blob(id),dest,id);
+            }
+            return Summary(changes.Count,missing,covered)+report+"\nBackup: "+backup;
+        }
+
+        static void BlockFolder(string folder,HashSet<string> blocked)
+        {
+            foreach (var file in Walk(folder)) blocked.Add(file.Substring(folder.TrimEnd('\').Length+1));
         }
     }
 }

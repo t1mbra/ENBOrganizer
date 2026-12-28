@@ -1,0 +1,1 @@
+Windows preview. Sync can now review matching game files for active library entries without deployment records. Confirm each import separately. Shared paths are skipped. Prior library versions are saved under LibrarySync in the game backup store. Original game files cannot be recovered from a missing deployment record.

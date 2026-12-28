@@ -27,7 +27,7 @@ namespace ENBOrganizer.App.ViewModels
             SyncAllCommand = new RelayCommand(SyncAll, () => SettingsService.CurrentGame != null &&
                 SettingsService.CurrentGame.ExecutableExists && Models.Any(item => item.IsEnabled));
             SyncCommand = new RelayCommand<TEntity>(item => {
-                try { item.Sync(); _dialogService.ShowInfoDialog(item.Name + " synced."); }
+                try { _dialogService.ShowInfoDialog(item.Name + Environment.NewLine + SyncItem(item)); }
                 catch (Exception ex) { _dialogService.ShowErrorDialog(ex.Message); }
             }, item => item != null && item.IsEnabled);
             ViewFilesCommand = new RelayCommand<TEntity>(entity => Process.Start(entity.Directory.FullName));
@@ -66,20 +66,29 @@ namespace ENBOrganizer.App.ViewModels
             }
         }
 
+        private string SyncItem(TEntity item)
+        {
+            var app = System.Windows.Application.Current;
+            var locator = (ViewModelLocator)app.FindResource("ViewModelLocator");
+            var peers = locator.BinariesViewModel.Models.Cast<FileSystemEntity>()
+                .Concat(locator.PresetsViewModel.Models.Cast<FileSystemEntity>());
+            return ENBOrganizer.Domain.Deployment.SyncFiles(item, peers, message =>
+                System.Windows.MessageBox.Show(app.MainWindow, message, "Review library changes",
+                    System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning,
+                    System.Windows.MessageBoxResult.No) == System.Windows.MessageBoxResult.Yes);
+        }
+
         private void SyncAll()
         {
             var game = SettingsService.CurrentGame;
             if (game == null || !game.ExecutableExists) return;
-            var active = Models.Where(item => item.IsEnabled && game.Equals(item.Game)).ToArray();
-            var errors = new System.Collections.Generic.List<string>();
-            foreach (var item in active)
+            var results = new System.Collections.Generic.List<string>();
+            foreach (var item in Models.Where(x => x.IsEnabled && game.Equals(x.Game)).ToArray())
             {
-                try { item.Sync(); }
-                catch (Exception ex) { errors.Add(item.Name + ": " + ex.Message); }
+                try { results.Add(item.Name + " · " + SyncItem(item)); }
+                catch (Exception ex) { results.Add(item.Name + " · Failed: " + ex.Message); }
             }
-            var summary = String.Format("Synced {0} of {1} active items.", active.Length - errors.Count, active.Length);
-            if (errors.Count == 0) _dialogService.ShowInfoDialog(summary);
-            else _dialogService.ShowErrorDialog(summary + Environment.NewLine + String.Join(Environment.NewLine, errors));
+            _dialogService.ShowInfoDialog(String.Join(Environment.NewLine, results));
         }
 
         private void DisableAll()
