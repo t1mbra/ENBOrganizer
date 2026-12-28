@@ -335,8 +335,8 @@ class Check {
                 window.UpdateLayout();
                 if(!bar.IsVisible || !System.Windows.Automation.AutomationProperties.GetName(bar).StartsWith(kind+":") || !window.IsEnabled)
                     throw new Exception("Notification queue: "+kind);
-                var render=new RenderTargetBitmap((int)bar.ActualWidth+1,(int)bar.ActualHeight+1,96,96,PixelFormats.Pbgra32);
-                render.Render(bar);
+                var render=new RenderTargetBitmap((int)window.ActualWidth,(int)window.ActualHeight,96,96,PixelFormats.Pbgra32);
+                render.Render(window);
                 var pngNotice=new PngBitmapEncoder();
                 pngNotice.Frames.Add(BitmapFrame.Create(render));
                 using(var output=File.Create("screens/notice"+kind+".png")) pngNotice.Save(output);
