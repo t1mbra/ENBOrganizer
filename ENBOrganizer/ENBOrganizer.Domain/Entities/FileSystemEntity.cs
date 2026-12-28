@@ -12,6 +12,10 @@ namespace ENBOrganizer.Domain.Entities
     {
         public Game Game { get; set; }
 
+        [XmlIgnore]
+        public bool FolderMissing { get { return !System.IO.Directory.Exists(Directory.FullName); } }
+        public void RefreshFolder() { RaisePropertyChanged(nameof(FolderMissing)); }
+
         private bool _isEnabled;
 
         public bool IsEnabled

@@ -90,6 +90,7 @@
                                                         <MenuItem Header="Open folder" Tag="&#xE838;" Command="{Binding ViewFilesCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                                         <MenuItem Header="Change image" Tag="&#xEB9F;" Command="{Binding ChangeImageCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                                         <MenuItem Header="Clear image" Tag="&#xE75C;" Command="{Binding ClearImageCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                        <MenuItem Header="Remove from list" Tag="&#xE738;" Command="{Binding RemoveEntryCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                                         <MenuItem Header="Delete preset" Tag="&#xE74D;" Command="{Binding DeleteCommand}" CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Foreground="#FFAAA9" Margin="0,5,0,0"/>
                                                     </ContextMenu>
                                                 </Button.ContextMenu>
@@ -100,6 +101,7 @@
                                         <StackPanel VerticalAlignment="Bottom" Margin="10,8,10,8">
                                             <TextBlock Foreground="#A4DBFF" Text="●  Active" Visibility="{Binding IsEnabled, Converter={StaticResource RevealActions}}"/>
                                             <TextBlock FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="White" Text="{Binding Name}" ToolTip="{Binding Description}" Margin="0,3"/>
+                                        <TextBlock Text="⚠  Library folder missing" Foreground="#FFD863" ToolTip="{Binding Directory.FullName}" Visibility="{Binding FolderMissing, Converter={StaticResource RevealActions}}"/>
                                             <DockPanel><CheckBox DockPanel.Dock="Right" Foreground="White" ToolTip="Use global enblocal.ini" Content="enblocal.ini" Margin="0,8,0,4" IsChecked="{Binding IsGlobalENBLocalEnabled, Mode=OneWay}" Command="{Binding DataContext.SwitchGlobalENBLocalCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                                 <TextBlock Text="{Binding Binary.Name}" Foreground="#DDE9F8" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                             </DockPanel>

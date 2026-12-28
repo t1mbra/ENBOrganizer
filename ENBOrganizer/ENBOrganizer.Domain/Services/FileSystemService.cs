@@ -45,6 +45,12 @@ namespace ENBOrganizer.Domain.Services
             }
         }
 
+        public void RemoveEntry(TEntity entity)
+        {
+            if (Deployment.IsManaged(entity)) throw new IOException("Disable this managed item before removing it.");
+            base.Delete(entity);
+        }
+
         public override void Delete(TEntity entity)
         {
             if (entity.IsEnabled) throw new IOException("Disable this item before deleting it.");

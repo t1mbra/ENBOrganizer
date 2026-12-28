@@ -49,7 +49,7 @@ using System.Windows;
 // You can specify all the values or you can default the Build and Revision Numbers 
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion("3.1.0.7")]
-[assembly: AssemblyFileVersion("3.1.0.7")]
+[assembly: AssemblyVersion("3.1.0.8")]
+[assembly: AssemblyFileVersion("3.1.0.8")]
 
-[assembly: AssemblyInformationalVersion("3.1.0-preview.7")]
+[assembly: AssemblyInformationalVersion("3.1.0-preview.8")]

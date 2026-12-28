@@ -223,6 +223,11 @@ namespace ENBOrganizer.Domain
             if (!state.Known.Contains(key)) state.Known.Add(key);
             state.Enabled.Remove(key);
             if (enable) state.Enabled.Add(key);
+            Commit(undo);
+        }
+
+        void Commit(FileLedger undo)
+        {
             state.Revision=undo.Revision;
             Save(pending,undo);
             try {
@@ -262,6 +267,73 @@ namespace ENBOrganizer.Domain
             if (!item.Game.ExecutableExists) throw new IOException("Game not found: " + item.Game.ExecutablePath);
             using (var session=new Deployment(item.Game)) session.Apply(item,enable);
         }
+        public static bool IsManaged(FileSystemEntity item)
+        {
+            if (!Directory.Exists(Storage(item.Game))) return false;
+            using (var d=new Deployment(item.Game)) return d.state.Enabled.Contains(Key(item));
+        }
+
+        public static bool DisableWithReview(FileSystemEntity item, IEnumerable<FileSystemEntity> active,
+                                             Func<string,bool> confirm, out string report)
+        {
+            report=null;
+            if (!item.IsEnabled) return false;
+            if (!item.Game.ExecutableExists) throw new IOException("Game not found: "+item.Game.ExecutablePath);
+            using (var d=new Deployment(item.Game)) {
+                if (d.state.Enabled.Contains(Key(item))) {
+                    d.Apply(item,false);
+                    return true;
+                }
+                var undo=new FileLedger { Revision=Guid.NewGuid().ToString("N") };
+                int skipped=0;
+                var blocked=new HashSet<string>(d.state.Files.Select(x=>x.Relative), Match);
+                var peers=active.Where(x=>x.IsEnabled && Match.Equals(x.Game.ExecutableDirectory.FullName,d.root)).ToArray();
+                if (!peers.Any(x=>ReferenceEquals(x,item))) throw new IOException("Refresh the active game.");
+                bool unknown=false;
+                foreach(var x in peers) {
+                    if (!ReferenceEquals(x,item) && !BlockFolder(x.Directory.FullName,blocked)) unknown=true;
+                    var preset=x as Preset;
+                    if (preset==null) continue;
+                    if (preset.Binary!=null && !BlockFolder(preset.Binary.Directory.FullName,blocked)) unknown=true;
+                    if (preset.IsGlobalENBLocalEnabled) blocked.Add(preset.Game.GlobalENBLocalFile.Name);
+                }
+                string folder=item.Directory.FullName;
+                if (!unknown && Directory.Exists(folder) && !Below(folder,d.root) && !Below(d.root,folder)) {
+                    foreach(var file in Walk(folder)) {
+                        string relative=file.Substring(folder.TrimEnd(Path.DirectorySeparatorChar).Length+1);
+                        string path=Resolve(d.root,relative);
+                        if (!File.Exists(path)) continue;
+                        if (blocked.Contains(relative) || Match.Equals(path,Path.GetFullPath(item.Game.ExecutablePath))) { skipped++; continue; }
+                        string id;
+                        using(var input=File.OpenRead(file)) id=Hash(input);
+                        using(var input=File.OpenRead(path)) if (Hash(input)!=id) { skipped++; continue; }
+                        undo.Files.Add(new ManagedPath { Relative=relative, Original=id, Layers={new FileLayer()} });
+                    }
+                }
+                if (undo.Files.Count==0) {
+                    string reason=!Directory.Exists(folder) ? "Library folder missing." :
+                        unknown ? "Another active library folder is missing. Remove its stale entry first." :
+                        "No exclusive matching files found.";
+                    if (!confirm(item.Name+" · "+reason+"\nClear the active flag only? Game files will stay in place.")) return false;
+                    report="Active flag cleared. Game files were not changed.";
+                    return true;
+                }
+                var backup=Path.Combine(d.vault,"LegacyDisabled",undo.Revision);
+                var preview=String.Join(Environment.NewLine,undo.Files.Take(8).Select(x=>x.Relative));
+                if (!confirm(item.Name+" · No original backup. Matching files may predate this installation.\n"+
+                    "Back up and remove "+undo.Files.Count+" exact match(es) from the game? Shared or changed files kept: "+skipped+
+                    "\n"+preview+(undo.Files.Count>8?"\n…":"")+"\nBackup: "+backup)) return false;
+                foreach(var change in undo.Files) {
+                    if (d.Capture(Resolve(d.root,change.Relative))!=change.Original) throw new IOException("File changed: "+change.Relative);
+                    Replace(d.Blob(change.Original),Resolve(backup,change.Relative),change.Original);
+                }
+                if (!d.state.Known.Contains(Key(item))) d.state.Known.Add(Key(item));
+                d.Commit(undo);
+                report="Removed "+undo.Files.Count+" matching files. Kept "+skipped+" shared or changed files. Backup: "+backup;
+                return true;
+            }
+        }
+
         public static void Sync(FileSystemEntity item)
         {
             SyncFiles(item, null, null);
@@ -278,6 +350,7 @@ namespace ENBOrganizer.Domain
                 if (Below(folder,session.root) || Below(session.root,folder) ||
                     Below(folder,session.vault) || Below(session.vault,folder))
                     throw new IOException("Keep the library separate from game files and backups.");
+                if (!Directory.Exists(folder)) return "Library folder missing. Use More actions > Remove from list.";
                 RejectLink(folder);
                 if (!session.state.Known.Contains(key)) {
                     if (!item.IsEnabled || active==null || confirm==null)
@@ -312,11 +385,12 @@ namespace ENBOrganizer.Domain
             var blocked=new HashSet<string>(state.Files.Select(f=>f.Relative),Match);
             var peers=active.Where(x=>x.IsEnabled && Match.Equals(x.Game.ExecutableDirectory.FullName,root)).ToArray();
             if (!peers.Any(x=>ReferenceEquals(x,item))) throw new IOException("Refresh the active game before syncing.");
+            bool incomplete=false;
             foreach (var peer in peers) {
-                if (!ReferenceEquals(peer,item)) BlockFolder(peer.Directory.FullName,blocked);
+                if (!ReferenceEquals(peer,item) && !BlockFolder(peer.Directory.FullName,blocked)) incomplete=true;
                 var preset=peer as Preset;
                 if (preset==null) continue;
-                if (preset.Binary!=null) BlockFolder(preset.Binary.Directory.FullName,blocked);
+                if (preset.Binary!=null && !BlockFolder(preset.Binary.Directory.FullName,blocked)) incomplete=true;
                 if (preset.IsGlobalENBLocalEnabled) blocked.Add(preset.Game.GlobalENBLocalFile.Name);
             }
             int missing=0, covered=0, same=0;
@@ -338,7 +412,7 @@ namespace ENBOrganizer.Domain
             string backup=Path.Combine(vault,"LibrarySync",Guid.NewGuid().ToString("N"));
             string preview=String.Join(Environment.NewLine,changes.Take(6).Select(c=>c.Relative));
             if (changes.Count>6) preview+=Environment.NewLine+"…";
-            if (!confirm(item.Name+" has no deployment record. File ownership cannot be verified.\n"+
+            if (!confirm((incomplete ? "Another library folder is missing. Shared paths cannot be fully checked.\n" : "")+item.Name+" has no deployment record. File ownership cannot be verified.\n"+
                 "Copy "+changes.Count+" changed game file(s) into the library?\n\n"+preview+
                 "\n\nCurrent library files will be backed up in:\n"+backup+"\nGame files will not change."))
                 return "Skipped by user.";
@@ -360,9 +434,11 @@ namespace ENBOrganizer.Domain
             return Summary(changes.Count,missing,covered)+report+"\nBackup: "+backup;
         }
 
-        static void BlockFolder(string folder,HashSet<string> blocked)
+        static bool BlockFolder(string folder,HashSet<string> blocked)
         {
+            if (!Directory.Exists(folder)) return false;
             foreach (var file in Walk(folder)) blocked.Add(file.Substring(folder.TrimEnd(Path.DirectorySeparatorChar).Length+1));
+            return true;
         }
     }
 }

@@ -47,9 +47,13 @@ namespace ENBOrganizer.Domain.Data
 
         public void Delete(TEntity entity)
         {
-            _items.Value.Remove(entity);
-
-            SaveChanges();
+            int index=Items.FindIndex(x=>ReferenceEquals(x,entity));
+            if (index<0) index=Items.IndexOf(entity);
+            if (index<0) return;
+            var saved=Items[index];
+            Items.RemoveAt(index);
+            try { SaveChanges(); }
+            catch { Items.Insert(index,saved); throw; }
         }
 
         public void SaveChanges()

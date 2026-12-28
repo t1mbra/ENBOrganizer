@@ -107,6 +107,9 @@ namespace ENBOrganizer.App
         {
             var games = ((ViewModelLocator)FindResource("ViewModelLocator")).GamesViewModel.Models;
             foreach (var game in games) game.RefreshAvailability();
+            var locator=(ViewModelLocator)FindResource("ViewModelLocator");
+            foreach(var item in locator.BinariesViewModel.Models) item.RefreshFolder();
+            foreach(var item in locator.PresetsViewModel.Models) item.RefreshFolder();
             if (_settingsService.CurrentGame != null) _settingsService.CurrentGame.RefreshAvailability();
             System.Windows.Input.CommandManager.InvalidateRequerySuggested();
         }
