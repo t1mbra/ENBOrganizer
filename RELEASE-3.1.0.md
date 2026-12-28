@@ -15,3 +15,5 @@ Extract the complete ZIP into a writable folder. Keep the lib directory beside E
 Older XML lists may have active entries without original backups. Disabling these can remove files identical to the library copy, including files installed before ENB Organizer. Matching files are backed up first. Use Undo in the notification to restore them. Changed and shared files stay in place. If no eligible match exists, only the saved status changes. Missing historical originals cannot be reconstructed.
 
 Backups remain under %LOCALAPPDATA%\ENB Organizer\Backups on the current PC. LegacyDisabled contains copies organised by game and operation. Back up this directory separately when moving PCs.
+
+The Windows build was tested with sample libraries and game directories, including restart, recovery after interruption, conflicting files and update rollback. Individual game and mod configurations vary.
