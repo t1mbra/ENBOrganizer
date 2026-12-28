@@ -322,7 +322,7 @@ namespace ENBOrganizer.Domain
             int missing=0, covered=0, same=0;
             var changes=new List<ManagedPath>();
             foreach (var file in Walk(folder)) {
-                string relative=file.Substring(folder.TrimEnd('\').Length+1);
+                string relative=file.Substring(folder.TrimEnd(Path.DirectorySeparatorChar).Length+1);
                 if (blocked.Contains(relative)) { covered++; continue; }
                 var live=Resolve(root,relative);
                 if (Match.Equals(live,Path.GetFullPath(item.Game.ExecutablePath))) { covered++; continue; }
@@ -362,7 +362,7 @@ namespace ENBOrganizer.Domain
 
         static void BlockFolder(string folder,HashSet<string> blocked)
         {
-            foreach (var file in Walk(folder)) blocked.Add(file.Substring(folder.TrimEnd('\').Length+1));
+            foreach (var file in Walk(folder)) blocked.Add(file.Substring(folder.TrimEnd(Path.DirectorySeparatorChar).Length+1));
         }
     }
 }
