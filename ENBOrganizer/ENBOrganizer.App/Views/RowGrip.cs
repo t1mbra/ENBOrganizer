@@ -103,7 +103,7 @@ namespace ENBOrganizer.App.Views
         void Commit()
         {
             try { ((IReorderable)list.DataContext).MoveRow(from,to); }
-            catch (Exception ex) { MessageBox.Show(ex.Message,"Could not save order"); }
+            catch (Exception ex) { NoticeBar.Show("Could not save order. " + ex.Message, NoticeKind.Error); }
         }
 
         protected override void OnPreviewMouseLeftButtonUp(MouseButtonEventArgs e)

@@ -21,17 +21,17 @@ namespace ENBOrganizer.App
 
         public void ShowInfoDialog(string message)
         {
-            MessageBox.Show(message, "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            NoticeBar.Show(message, NoticeKind.Info);
         }
 
         public void ShowErrorDialog(string message)
         {
-            MessageBox.Show(message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            NoticeBar.Show(message, NoticeKind.Error);
         }
 
         public void ShowWarningDialog(string message)
         {
-            MessageBox.Show(message, "Warning", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+            NoticeBar.Show(message, NoticeKind.Warning);
         }
 
         public string ShowOpenFileDialog(string title, string filter)

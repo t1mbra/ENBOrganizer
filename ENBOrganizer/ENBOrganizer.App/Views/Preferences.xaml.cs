@@ -153,7 +153,7 @@ namespace ENBOrganizer.App
                 saving = false;
                 DialogResult = true;
             }
-            catch (Exception ex) { MessageBox.Show(this,ex.Message,"Settings could not be saved"); }
+            catch (Exception ex) { NoticeBar.Show("Settings could not be saved. " + ex.Message, NoticeKind.Error, this); }
             finally { saving = false; IsEnabled = true; SaveButton.Content = "Save"; }
         }
     }

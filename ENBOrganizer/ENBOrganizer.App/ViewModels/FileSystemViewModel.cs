@@ -34,7 +34,7 @@ namespace ENBOrganizer.App.ViewModels
             ChangeStateCommand = new RelayCommand<TEntity>(OnStateChanged);
             DisableAllCommand = new RelayCommand(DisableAll, CanDisableAll);
             EditCommand = new RelayCommand<TEntity>(item => {
-                if (item.IsEnabled) _dialogService.ShowInfoDialog("Disable this item before editing.");
+                if (item.IsEnabled) _dialogService.ShowWarningDialog("Disable this item before editing.");
                 else Edit(item);
             });
 
@@ -62,7 +62,7 @@ namespace ENBOrganizer.App.ViewModels
             }
             catch (Exception exception)
             {
-                _dialogService.ShowErrorDialog("An error occured." + Environment.NewLine + exception.Message);
+                _dialogService.ShowErrorDialog(exception.Message);
             }
         }
 
@@ -88,7 +88,9 @@ namespace ENBOrganizer.App.ViewModels
                 try { results.Add(item.Name + " · " + SyncItem(item)); }
                 catch (Exception ex) { results.Add(item.Name + " · Failed: " + ex.Message); }
             }
-            _dialogService.ShowInfoDialog(String.Join(Environment.NewLine, results));
+            var report = String.Join(Environment.NewLine, results);
+            if (results.Any(x => x.Contains(" · Failed: "))) _dialogService.ShowErrorDialog(report);
+            else _dialogService.ShowInfoDialog(report);
         }
 
         private void DisableAll()
@@ -99,7 +101,7 @@ namespace ENBOrganizer.App.ViewModels
             }
             catch (Exception exception)
             {
-                _dialogService.ShowErrorDialog("An error occured." + Environment.NewLine + exception.Message);
+                _dialogService.ShowErrorDialog(exception.Message);
             }
         }
 

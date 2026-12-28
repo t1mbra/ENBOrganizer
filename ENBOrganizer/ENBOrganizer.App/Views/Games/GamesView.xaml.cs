@@ -93,7 +93,7 @@ namespace ENBOrganizer.App.Views.Games
                 var border = (Border)button.FindName("Artwork");
                 if (border != null) border.Background = new ImageBrush(image) { Stretch = Stretch.UniformToFill };
             }
-            catch (Exception error) { MessageBox.Show(error.Message, "Game cover"); }
+            catch (Exception error) { NoticeBar.Show("Game cover: " + error.Message, NoticeKind.Error); }
         }
     }
 }

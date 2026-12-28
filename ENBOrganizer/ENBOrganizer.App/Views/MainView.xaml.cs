@@ -76,7 +76,7 @@ namespace ENBOrganizer.App
             } catch (Exception ex) {
                 UpdateButton.ToolTip = "Update check unavailable. Click to retry.";
                 System.Diagnostics.Trace.WriteLine(ex);
-                if (manual) ShowUpdateStatus("Check unavailable · try later");
+                if (manual) NoticeBar.Show("Update check unavailable. Try again later.", NoticeKind.Warning, this);
             } finally { checking=false; UpdateButton.IsEnabled=true; }
         }
 
@@ -99,7 +99,7 @@ namespace ENBOrganizer.App
                 exitRequested=false;
                 IsEnabled=true;
                 UpdateButton.Content="↑  "+tag;
-                MessageBox.Show(this,ex.Message,"Could not update");
+                NoticeBar.Show("Could not update. " + ex.Message, NoticeKind.Error, this);
             }
         }
 

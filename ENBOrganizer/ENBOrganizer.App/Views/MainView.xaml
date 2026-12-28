@@ -65,6 +65,7 @@
         </ResourceDictionary>
     </Window.Resources>
 
+    <Grid xmlns:notice="clr-namespace:ENBOrganizer.App">
     <materialDesign:DialogHost Identifier="RootDialog" DialogContent="{Binding CurrentDialogViewModel}" IsOpen="{Binding IsDialogOpen}">
         <DockPanel>
             <DockPanel DockPanel.Dock="Bottom" Background="#73101A27" Height="40">
@@ -270,4 +271,6 @@
             </ContentControl>
         </DockPanel>
     </materialDesign:DialogHost>
+    <notice:NoticeBar x:Name="Notifications" Margin="14,12,14,54"/>
+    </Grid>
 </Window>

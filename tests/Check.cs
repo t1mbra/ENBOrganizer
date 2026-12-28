@@ -325,6 +325,25 @@ class Check {
             using(var output = File.Create("screens/info.png")) menuEncoder.Save(output);
             menu.IsOpen=false;
             Console.WriteLine("Info menu and project commands verified");
+            var bar=(NoticeBar)window.FindName("Notifications");
+            var dialogs=new DialogService();
+            dialogs.ShowInfoDialog("All active binaries are in sync.");
+            dialogs.ShowWarningDialog("Disable this item before editing.");
+            dialogs.ShowErrorDialog("No original backup for this older installation. No game files were changed.");
+            window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle,new Action(delegate{}));
+            foreach(var kind in new[]{"Info","Warning","Error"}) {
+                window.UpdateLayout();
+                if(!bar.IsVisible || !System.Windows.Automation.AutomationProperties.GetName(bar).StartsWith(kind+":") || !window.IsEnabled)
+                    throw new Exception("Notification queue: "+kind);
+                var render=new RenderTargetBitmap((int)bar.ActualWidth+1,(int)bar.ActualHeight+1,96,96,PixelFormats.Pbgra32);
+                render.Render(bar);
+                var pngNotice=new PngBitmapEncoder();
+                pngNotice.Frames.Add(BitmapFrame.Create(render));
+                using(var output=File.Create("screens/notice"+kind+".png")) pngNotice.Save(output);
+                bar.Dismiss();
+            }
+            if(bar.IsVisible) throw new Exception("Dismiss notification");
+            Console.WriteLine("Notification queue verified");
             var prefs = new Preferences { Owner = window };
             prefs.Show();
             prefs.UpdateLayout();
