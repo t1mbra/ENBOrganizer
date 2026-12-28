@@ -406,7 +406,19 @@ class Check {
                 } finally { Environment.CurrentDirectory=originalDirectory; }
                 if(Directory.GetFiles("dialog-folder","*.xml").Length!=0) throw new Exception("Redirected library write");
                 Type repoType = typeof(ENBOrganizer.Domain.Data.Repository<>).MakeGenericType(((object)tab.Models[0]).GetType());
+                if(page>1) {
+                    var gameForRemoval=(ENBOrganizer.Domain.Entities.Game)tab.Models[0].Game;
+                    dynamic stale=Activator.CreateInstance(((object)tab.Models[0]).GetType(),"Removed legacy folder",gameForRemoval);
+                    stale.IsEnabled=true;
+                    service.Add(stale);
+                    dynamic saved=Activator.CreateInstance(repoType);
+                    if (saved.Items.Count!=3 || !saved.Items[2].IsEnabled || !stale.FolderMissing) throw new Exception("Stale fixture");
+                    service.RemoveEntry(stale);
+                    if (tab.Models.Count!=2) throw new Exception("Stale row survived removal");
+                    Console.WriteLine("Stale XML entry removed: "+page);
+                }
                 dynamic fresh = Activator.CreateInstance(repoType);
+                if(fresh.Items.Count!=2) throw new Exception("Stale entry after reload");
                 if (fresh.Items[0].Name != expected) throw new Exception("Order failed");
                 Console.WriteLine("Reloaded order " + page);
             }
