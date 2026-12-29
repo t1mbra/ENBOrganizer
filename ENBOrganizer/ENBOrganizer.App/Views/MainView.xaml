@@ -12,7 +12,7 @@
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:vm="clr-namespace:ENBOrganizer.App.ViewModels"
         Name="RootElement"
-        Icon="/IconFinal.ico"
+        Icon="IconFinal.ico"
         Title="ENB Organizer"
         MinWidth="720"
         MinHeight="360"
@@ -157,7 +157,7 @@
                     </DockPanel>
                 </Button>
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,13,0,6" ToolTip="ENB Organizer">
-                    <Image Name="BrandMark" Source="/Logo.png" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Image Name="BrandMark" Source="Logo.png" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Foreground="#E9F5FF" FontSize="15" VerticalAlignment="Center" Margin="8,0,0,0" Visibility="{Binding NavigationLabels}"><Run FontWeight="Bold">ENB</Run> Organizer</TextBlock>
                 </StackPanel>
                 <ListBox Margin="0,5,0,0" Name="Navigation" ItemsSource="{Binding PageViewModels}" SelectedItem="{Binding CurrentPageViewModel, Mode=TwoWay}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
