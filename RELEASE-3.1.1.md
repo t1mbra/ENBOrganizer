@@ -7,3 +7,5 @@
 - Legacy Sync backs up changed library files before replacing them. Check Details for skipped files and backup locations.
 
 Close the app and back up your installation before updating. Extract the full ZIP into your existing portable folder, replacing the EXE, config and lib files. Preserve XML files, libraries, Covers and the backup store in %LOCALAPPDATA%\ENB Organizer\Backups. No new installer is required.
+
+Verified on Windows using sample libraries, including restart, Sync, Undo and update rollback.
