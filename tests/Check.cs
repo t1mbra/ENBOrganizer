@@ -445,7 +445,9 @@ class Check {
                 if(Directory.GetFiles("dialog-folder","*.xml").Length!=0) throw new Exception("Redirected library write");
                 Type repoType = typeof(ENBOrganizer.Domain.Data.Repository<>).MakeGenericType(((object)tab.Models[0]).GetType());
                 if(page>1) {
-                    var gameForRemoval=(ENBOrganizer.Domain.Entities.Game)tab.Models[0].Game;
+                    Directory.CreateDirectory("RemovalFixture");
+                    var gameForRemoval=new ENBOrganizer.Domain.Entities.Game("RemovalFixture",Path.GetFullPath("RemovalFixture/game.exe"));
+                    File.WriteAllText(gameForRemoval.ExecutablePath,"game");
                     dynamic stale=Activator.CreateInstance(((object)tab.Models[0]).GetType(),"Removed legacy folder",gameForRemoval);
                     stale.IsEnabled=true;
                     service.Add(stale);
