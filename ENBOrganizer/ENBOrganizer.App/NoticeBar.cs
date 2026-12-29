@@ -14,10 +14,13 @@ namespace ENBOrganizer.App
 
     public sealed class NoticeBar : Border
     {
-        private readonly Queue<Tuple<string,NoticeKind,Action>> pending = new Queue<Tuple<string,NoticeKind,Action>>();
+        private readonly Queue<Tuple<string,NoticeKind,Action,string>> pending = new Queue<Tuple<string,NoticeKind,Action,string>>();
         private readonly Button undo=new Button { Content="Undo", Foreground=Brushes.White,
             Background=new SolidColorBrush(Color.FromArgb(42,255,255,255)), Padding=new Thickness(10,4,10,4),
             VerticalAlignment=VerticalAlignment.Center, BorderThickness=new Thickness(0) };
+        private readonly Button details=new Button { Content="Details", FontSize=12, Background=Brushes.Transparent,
+            BorderThickness=new Thickness(0), HorizontalAlignment=HorizontalAlignment.Left, Padding=new Thickness(0,4,8,2),
+            MinHeight=24, Height=26 };
         private Action action;
         private readonly DispatcherTimer timer = new DispatcherTimer();
         private readonly TextBlock symbol = new TextBlock { FontFamily=new FontFamily("Segoe MDL2 Assets"), FontSize=19, Margin=new Thickness(4,6,12,0) };
@@ -56,6 +59,14 @@ namespace ENBOrganizer.App
             panel.Children.Add(symbol);
             var content=new StackPanel { Margin=new Thickness(0,2,6,0) };
             content.Children.Add(label);
+            details.Click+=(s,e)=> {
+                bool opening=scroll.Visibility!=Visibility.Visible;
+                scroll.Visibility=opening ? Visibility.Visible : Visibility.Collapsed;
+                details.Content=opening ? "Hide details" : "Details";
+                if (opening) timer.Stop(); else timer.Start();
+            };
+            label.TextWrapping=TextWrapping.Wrap;
+            content.Children.Add(details);
             scroll.Content=body;
             content.Children.Add(scroll);
             panel.Children.Add(content);
@@ -66,7 +77,7 @@ namespace ENBOrganizer.App
             PreviewKeyDown+=(s,e)=>{ if(e.Key==Key.Escape) { Dismiss(); e.Handled=true; } };
         }
 
-        public static void Show(string text, NoticeKind kind=NoticeKind.Info, Window owner=null, Action onUndo=null)
+        public static void Show(string text, NoticeKind kind=NoticeKind.Info, Window owner=null, Action onUndo=null, string detail=null)
         {
             var app=Application.Current;
             if (app==null || String.IsNullOrWhiteSpace(text)) return;
@@ -74,7 +85,13 @@ namespace ENBOrganizer.App
                 var target=owner ?? app.MainWindow;
                 var bar=target?.FindName("Notifications") as NoticeBar;
                 if (bar==null) return;
-                bar.pending.Enqueue(Tuple.Create(text,kind,onUndo));
+                if (detail==null && (text.Length>76 || text.Contains("\n") || text.Contains(@":\"))) {
+                    detail=text;
+                    var first=text.Split('\n')[0].Trim();
+                    text=first.StartsWith("ENB Organizer ") ? first :
+                        kind==NoticeKind.Error ? "Action failed" : kind==NoticeKind.Warning ? "Check this item" : "More information";
+                }
+                bar.pending.Enqueue(Tuple.Create(text,kind,onUndo,detail));
                 if (bar.Visibility==Visibility.Collapsed) bar.Next();
             }));
         }
@@ -100,9 +117,13 @@ namespace ENBOrganizer.App
                 warning ? Color.FromRgb(51,44,24) : Color.FromRgb(19,46,40));
             BorderBrush=label.Foreground=symbol.Foreground=accent;
             symbol.Text=error ? "\uEA39" : warning ? "\uE7BA" : "\uE946";
-            label.Text=entry.Item2.ToString();
-            body.Text=entry.Item1;
-            AutomationProperties.SetName(this,label.Text+": "+body.Text);
+            label.Text=entry.Item1;
+            body.Text=entry.Item4 ?? "";
+            details.Foreground=accent;
+            details.Content="Details";
+            details.Visibility=String.IsNullOrWhiteSpace(entry.Item4)?Visibility.Collapsed:Visibility.Visible;
+            scroll.Visibility=Visibility.Collapsed;
+            AutomationProperties.SetName(this,entry.Item2+": "+label.Text);
             scroll.ScrollToTop();
             Visibility=Visibility.Visible;
             if (SystemParameters.ClientAreaAnimation)

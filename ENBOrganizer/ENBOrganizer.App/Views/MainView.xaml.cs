@@ -66,7 +66,7 @@ namespace ENBOrganizer.App
                 if (availableUpdate != null) {
                     ShowUpdateStatus("");
                     var tag = availableUpdate.Split('|')[0];
-                    UpdateButton.Content = "↑  " + tag;
+                    UpdateButton.Content = "Install " + tag;
                     UpdateButton.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(22,71,114));
                     UpdateButton.ToolTip = "Install " + tag + " and restart";
                 } else if (manual) {
@@ -85,7 +85,7 @@ namespace ENBOrganizer.App
             if (installing || checking) return;
             if (availableUpdate==null) { CheckVersion(true); return; }
             var tag=availableUpdate.Split('|')[0];
-            if (MessageBox.Show(this,"Install " + tag + " and restart ENB Organizer?", "Update",MessageBoxButton.OKCancel,MessageBoxImage.Question)!=MessageBoxResult.OK) return;
+            if (sender != UpdateButton) { ShowUpdateStatus("Select the version to install"); return; }
             installing=true;
             UpdateButton.Content="Updating…";
             IsEnabled=false;
@@ -98,7 +98,7 @@ namespace ENBOrganizer.App
                 installing=false;
                 exitRequested=false;
                 IsEnabled=true;
-                UpdateButton.Content="↑  "+tag;
+                UpdateButton.Content="Install "+tag;
                 NoticeBar.Show("Could not update. " + ex.Message, NoticeKind.Error, this);
             }
         }

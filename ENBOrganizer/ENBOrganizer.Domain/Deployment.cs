@@ -353,13 +353,12 @@ namespace ENBOrganizer.Domain
 
         public static void Sync(FileSystemEntity item)
         {
-            SyncFiles(item, null, null);
+            SyncFiles(item, null);
         }
 
-        // Untracked installations can be imported into the library only with user approval.
+        // Untracked installations can be imported into the library after backing up previous library files.
         // Never reconstruct the deployment ledger or infer pre-install originals from live files.
-        public static string SyncFiles(FileSystemEntity item, IEnumerable<FileSystemEntity> active,
-                                       Func<string,bool> confirm)
+        public static string SyncFiles(FileSystemEntity item, IEnumerable<FileSystemEntity> active)
         {
             if (!item.Game.ExecutableExists) throw new IOException("Game not found: " + item.Game.ExecutablePath);
             using (var session=new Deployment(item.Game)) {
@@ -370,9 +369,9 @@ namespace ENBOrganizer.Domain
                 if (!Directory.Exists(folder)) return "Library folder missing. Use More actions > Remove from list.";
                 RejectLink(folder);
                 if (!session.state.Known.Contains(key)) {
-                    if (!item.IsEnabled || active==null || confirm==null)
+                    if (!item.IsEnabled || active==null)
                         throw new IOException("No deployment record. Use Sync in ENB Organizer to review matching files.");
-                    return session.ImportMatches(item,active,confirm);
+                    return session.ImportMatches(item,active);
                 }
                 int count=0, missing=0, covered=0;
                 foreach (var entry in session.state.Files) {
@@ -396,7 +395,7 @@ namespace ENBOrganizer.Domain
             return String.Format("Synced: {0} · Missing: {1} · Shared or overridden: {2}",count,missing,covered);
         }
 
-        string ImportMatches(FileSystemEntity item, IEnumerable<FileSystemEntity> active, Func<string,bool> confirm)
+        string ImportMatches(FileSystemEntity item, IEnumerable<FileSystemEntity> active)
         {
             string folder=item.Directory.FullName;
             var blocked=new HashSet<string>(state.Files.Select(f=>f.Relative),Match);
@@ -427,12 +426,7 @@ namespace ENBOrganizer.Domain
             string report=" · Unchanged: "+same;
             if (changes.Count==0) return Summary(0,missing,covered)+report;
             string backup=Path.Combine(vault,"LibrarySync",Guid.NewGuid().ToString("N"));
-            string preview=String.Join(Environment.NewLine,changes.Take(6).Select(c=>c.Relative));
-            if (changes.Count>6) preview+=Environment.NewLine+"…";
-            if (!confirm((incomplete ? "Another library folder is missing. Shared paths cannot be fully checked.\n" : "")+item.Name+" has no deployment record. File ownership cannot be verified.\n"+
-                "Copy "+changes.Count+" changed game file(s) into the library?\n\n"+preview+
-                "\n\nCurrent library files will be backed up in:\n"+backup+"\nGame files will not change."))
-                return "Skipped by user.";
+            if (incomplete) report+=" · Incomplete shared-path check (missing library folder)";
             foreach (var change in changes) {
                 string dest=Resolve(folder,change.Relative);
                 if (Capture(dest)!=change.Original) throw new IOException("Library changed: "+dest);

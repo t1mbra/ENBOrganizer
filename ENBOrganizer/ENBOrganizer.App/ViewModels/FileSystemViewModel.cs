@@ -32,10 +32,12 @@ namespace ENBOrganizer.App.ViewModels
             SyncCommand = new RelayCommand<TEntity>(item => {
                 try {
                     var result=SyncItem(item);
-                    if (item.FolderMissing) _dialogService.ShowWarningDialog(item.Name+" · "+result);
-                    else _dialogService.ShowInfoDialog(item.Name + Environment.NewLine + result);
+                    bool missing=item.FolderMissing;
+                    bool warning=missing || HasSkipped(result);
+                    NoticeBar.Show(missing?"Library folder missing":warning?"Sync finished with skips":"Sync complete",
+                        warning?NoticeKind.Warning:NoticeKind.Info,detail:item.Name+Environment.NewLine+result);
                 }
-                catch (Exception ex) { _dialogService.ShowErrorDialog(ex.Message); }
+                catch (Exception ex) { NoticeBar.Show("Sync failed",NoticeKind.Error,detail:ex.Message); }
             }, item => item != null && item.IsEnabled);
             ViewFilesCommand = new RelayCommand<TEntity>(entity => Process.Start(entity.Directory.FullName));
             ChangeStateCommand = new RelayCommand<TEntity>(OnStateChanged);
@@ -83,14 +85,12 @@ namespace ENBOrganizer.App.ViewModels
                 .Concat(locator.PresetsViewModel.Models.Cast<FileSystemEntity>());
         }
 
-        static bool Confirm(string message)
+        static bool HasSkipped(string result)
         {
-            return System.Windows.MessageBox.Show(System.Windows.Application.Current.MainWindow,message,"Review changes",
-                System.Windows.MessageBoxButton.YesNo,System.Windows.MessageBoxImage.Warning,
-                System.Windows.MessageBoxResult.No)==System.Windows.MessageBoxResult.Yes;
+            return !result.Contains("Missing: 0 · Shared or overridden: 0") || result.Contains("Incomplete");
         }
 
-        private bool DisableOne(TEntity item)
+        private bool DisableOne(TEntity item, bool notify=true)
         {
             string note;
             Action restore;
@@ -98,16 +98,17 @@ namespace ENBOrganizer.App.ViewModels
             item.IsEnabled=false;
             try { DataService.SaveChanges(); }
             catch { item.IsEnabled=true; ENBOrganizer.Domain.Deployment.Reconcile(item.Game,new[]{item}); throw; }
+            if (!notify) return true;
             if (restore!=null) {
                 string message=item.Name+" disabled."+(note==null?" Backup saved.":" "+note);
-                NoticeBar.Show(message,note==null?NoticeKind.Info:NoticeKind.Warning,null,()=>{
+                NoticeBar.Show(note==null?"Item disabled":"Some files kept",note==null?NoticeKind.Info:NoticeKind.Warning,null,()=>{
                     if (item.IsEnabled || !Models.Any(x=>ReferenceEquals(x,item)))
                         throw new InvalidOperationException("The selected game or item changed.");
                     restore();
                     item.IsEnabled=true;
                     DataService.SaveChanges();
                     _dialogService.ShowInfoDialog(item.Name+" restored.");
-                });
+                },message);
             } else _dialogService.ShowInfoDialog(item.Name+" disabled.");
             return true;
         }
@@ -121,27 +122,22 @@ namespace ENBOrganizer.App.ViewModels
                     _dialogService.ShowWarningDialog("Disable this managed item first to restore the game files.");
                     return;
                 }
-                if (listOnly || (item.FolderMissing && !managed) || (item.IsEnabled && !managed)) {
-                    if (!Confirm("Remove "+item.Name+" from the list only? Game and library files will stay in place.")) return;
-                    DataService.RemoveEntry(item);
-                    _dialogService.ShowWarningDialog("Entry removed. Game files were not changed.");
-                    return;
-                }
-                if (!Confirm((managed?"Disable and restore tracked game files, then delete ":"Delete ")+item.Name+" from the library?")) return;
-                if (managed && !DisableOne(item)) return;
-                DataService.Delete(item);
+                listOnly=listOnly || item.FolderMissing || (item.IsEnabled && !managed);
+                if (managed && !DisableOne(item,false)) return;
+                string saved;
+                var undo=DataService.RemoveRecoverable(item,listOnly,out saved);
+                NoticeBar.Show(listOnly?"Removed from list":"Item removed",NoticeKind.Info,null,()=>{
+                    undo();
+                    PopulateModels();
+                    _dialogService.ShowInfoDialog("Entry restored.");
+                },item.Name+Environment.NewLine+(saved==null?"Game and library files kept.":"Recovery folder: "+saved));
             } catch (Exception ex) { _dialogService.ShowErrorDialog(ex.Message); }
         }
 
         private string SyncItem(TEntity item)
         {
             item.RefreshFolder();
-            var app=System.Windows.Application.Current;
-            var peers=ActiveItems();
-            return ENBOrganizer.Domain.Deployment.SyncFiles(item, peers, message =>
-                System.Windows.MessageBox.Show(app.MainWindow, message, "Review library changes",
-                    System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning,
-                    System.Windows.MessageBoxResult.No) == System.Windows.MessageBoxResult.Yes);
+            return ENBOrganizer.Domain.Deployment.SyncFiles(item,ActiveItems());
         }
 
         private void SyncAll()
@@ -155,9 +151,10 @@ namespace ENBOrganizer.App.ViewModels
                 catch (Exception ex) { results.Add(item.Name + " · Failed: " + ex.Message); }
             }
             var report = String.Join(Environment.NewLine, results);
-            if (results.Any(x => x.Contains(" · Failed: "))) _dialogService.ShowErrorDialog(report);
-            else if (results.Any(x => x.Contains("Library folder missing"))) _dialogService.ShowWarningDialog(report);
-            else _dialogService.ShowInfoDialog(report);
+            int failed=results.Count(x=>x.Contains(" · Failed: "));
+            bool warning=results.Any(HasSkipped);
+            NoticeBar.Show(failed>0?"Sync failed for "+failed+" of "+results.Count:warning?"Sync finished with skips":"Sync complete",
+                failed>0?NoticeKind.Error:warning?NoticeKind.Warning:NoticeKind.Info,detail:report);
         }
 
         private void DisableAll()

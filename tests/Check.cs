@@ -99,7 +99,7 @@ class Check {
         string digest;
         using(var sha=System.Security.Cryptography.SHA256.Create()) digest=BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(zip))).Replace("-","");
         var version=System.Diagnostics.FileVersionInfo.GetVersionInfo("ENB Organizer.exe").ProductVersion;
-        if(version!="3.1.0") throw new Exception("Incorrect stable version");
+        if(version!="3.1.1") throw new Exception("Incorrect stable version");
         try { UpdateService.Unpack(zip,new string('0',64),version,stage); throw new Exception("Hash not enforced"); } catch(InvalidDataException){}
         foreach(var dir in new[]{stage,backup,target}) UpdateService.Unpack(zip,digest,version,dir);
         var config="ENB Organizer.exe.config";
@@ -124,22 +124,22 @@ class Check {
             var gameFile=Path.Combine(root,name);
             File.WriteAllText(dest,"previous");
             File.WriteAllText(gameFile,"edited");
-            ENBOrganizer.Domain.Deployment.SyncFiles(item,active,m=>false);
+
             Expect(dest,"previous");
-            ENBOrganizer.Domain.Deployment.SyncFiles(item,active,m=>true);
+            ENBOrganizer.Domain.Deployment.SyncFiles(item,active);
             Expect(dest,"edited");
             Expect(gameFile,"edited");
             Expect(Path.Combine(item.Directory.FullName,"shared.ini"),item==binary?"binary":"preset");
             var backup=Directory.GetFiles(Path.Combine(ENBOrganizer.Domain.Deployment.Storage(item.Game),"LibrarySync"),name,SearchOption.AllDirectories);
             Expect(backup[0],"previous");
-            ENBOrganizer.Domain.Deployment.SyncFiles(item,active,m=>{throw new Exception("Repeated import");});
+            if(!ENBOrganizer.Domain.Deployment.SyncFiles(item,active).StartsWith("Synced: 0")) throw new Exception("Repeated import");
             File.Delete(dest);
             File.Delete(gameFile);
         }
         Expect(Path.Combine(root,"shared.ini"),"original");
         if(File.Exists(Path.Combine(ENBOrganizer.Domain.Deployment.Storage(binary.Game),"manifest.xml"))) throw new Exception("Synthetic originals");
         binary.IsEnabled=preset.IsEnabled=false;
-        Console.WriteLine("Legacy Sync: binary, preset, cancel, backup, repeat and collision verified");
+        Console.WriteLine("Legacy Sync: binary, preset, backup, repeat and collision verified");
     }
 
     static void TestFiles() {
@@ -169,9 +169,9 @@ class Check {
         var local=Path.Combine(binary.Directory.FullName,"legacy.ini");
         File.WriteAllText(extra,"edited");
         File.WriteAllText(local,"library");
-        ENBOrganizer.Domain.Deployment.SyncFiles(binary,peers,m=>true);
+        ENBOrganizer.Domain.Deployment.SyncFiles(binary,peers);
         Expect(local,"edited");
-        if (!ghost.FolderMissing || !ENBOrganizer.Domain.Deployment.SyncFiles(ghost,peers,m=>true).Contains("missing")) throw new Exception("Stale row");
+        if (!ghost.FolderMissing || !ENBOrganizer.Domain.Deployment.SyncFiles(ghost,peers).Contains("missing")) throw new Exception("Stale row");
         string note; Action restore;
         if(!ENBOrganizer.Domain.Deployment.DisableWithBackup(ghost,peers,out restore,out note)) throw new Exception("Missing folder reset");
         ghost.IsEnabled=false;
@@ -361,6 +361,7 @@ class Check {
             using(var output = File.Create("screens/info.png")) menuEncoder.Save(output);
             menu.IsOpen=false;
             Console.WriteLine("Info menu and project commands verified");
+            if(window.Icon==null || ((Image)window.FindName("BrandMark")).Source==null) throw new Exception("Missing brand");
             var bar=(NoticeBar)window.FindName("Notifications");
             var dialogs=new DialogService();
             dialogs.ShowInfoDialog("All active binaries are in sync.");
@@ -379,6 +380,24 @@ class Check {
                 bar.Dismiss();
             }
             if(bar.IsVisible) throw new Exception("Dismiss notification");
+            NoticeBar.Show("Sync complete",NoticeKind.Info,window,detail:"Synced: 12 · Missing: 0 · Shared or overridden: 0");
+            window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle,new Action(delegate{}));
+            window.UpdateLayout();
+            Button expand=null;
+            foreach(var b in Buttons(bar)) if((b.Content as string)=="Details" && b.IsVisible) expand=b;
+            if(expand==null) throw new Exception("Details not available");
+            for(int step=0;step<2;step++) {
+                window.UpdateLayout();
+                var capture=new RenderTargetBitmap((int)window.ActualWidth,(int)window.ActualHeight,96,96,PixelFormats.Pbgra32);
+                capture.Render(window);
+                var screenshot=new PngBitmapEncoder();
+                screenshot.Frames.Add(BitmapFrame.Create(capture));
+                using(var output=File.Create("screens/details"+step+".png")) screenshot.Save(output);
+                expand.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if((string)expand.Content!=(step==0?"Hide details":"Details")) throw new Exception("Disclosure failed");
+            }
+            bar.Dismiss();
+            Console.WriteLine("Logo and Details verified");
             bool clicked=false;
             NoticeBar.Show("Engine Fixes disabled. Backup saved.",NoticeKind.Info,window,delegate{clicked=true;});
             window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle,new Action(delegate{}));
@@ -432,7 +451,20 @@ class Check {
                     service.Add(stale);
                     dynamic saved=Activator.CreateInstance(repoType);
                     if (saved.Items.Count!=3 || !saved.Items[2].IsEnabled || !stale.FolderMissing) throw new Exception("Stale fixture");
+                    string savedAt;
+                    Action restoreEntry=service.RemoveRecoverable(stale,true,out savedAt);
+                    restoreEntry();
+                    if(service.Items.Count!=3) throw new Exception("Undo missing entry");
+                    stale.IsEnabled=false;
+                    string path=stale.Directory.FullName;
+                    Directory.CreateDirectory(path);
+                    File.WriteAllText(Path.Combine(path,"fixture.ini"),"saved");
+                    Action restoreFolder=service.RemoveRecoverable(stale,false,out savedAt);
+                    if(Directory.Exists(path)) throw new Exception("Folder still present");
+                    restoreFolder();
+                    Expect(Path.Combine(path,"fixture.ini"),"saved");
                     service.RemoveEntry(stale);
+                    Console.WriteLine("Reversible removal verified "+page);
                     if (tab.Models.Count!=2) throw new Exception("Stale row survived removal");
                     Console.WriteLine("Stale XML entry removed: "+page);
                 }

@@ -45,6 +45,44 @@ namespace ENBOrganizer.Domain.Services
             }
         }
 
+        // A reversible removal keeps the folder on its original volume.
+        public Action RemoveRecoverable(TEntity item,bool listOnly,out string location)
+        {
+            if (Deployment.IsManaged(item)) throw new IOException("Disable this item first.");
+            int index=Items.FindIndex(x=>ReferenceEquals(x,item));
+            if (index<0) throw new IOException("Library changed. Refresh the list.");
+            string source=item.Directory.FullName;
+            string saved=null;
+            if (!listOnly && Directory.Exists(source)) {
+                if (item.IsEnabled || item.Name!=Path.GetFileName(source) || item.Name=="." || item.Name=="..")
+                    throw new IOException("Unsafe library path.");
+                string game=item.Game.ExecutableDirectory.FullName.TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar;
+                string path=source.TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar;
+                if (path.StartsWith(game,StringComparison.OrdinalIgnoreCase) || game.StartsWith(path,StringComparison.OrdinalIgnoreCase) ||
+                    (File.GetAttributes(source)&FileAttributes.ReparsePoint)!=0)
+                    throw new IOException("The library must be separate from the game.");
+                saved=Path.Combine(Path.GetDirectoryName(source),".removed-"+Guid.NewGuid().ToString("N"));
+                Directory.Move(source,saved);
+            }
+            try { RemoveEntry(item); }
+            catch {
+                if(saved!=null && !Directory.Exists(source)) Directory.Move(saved,source);
+                throw;
+            }
+            location=saved;
+            return ()=>{
+                if (Items.Contains(item) || (saved!=null && Directory.Exists(source))) throw new IOException("Item already exists.");
+                if (saved!=null) Directory.Move(saved,source);
+                Items.Insert(Math.Min(index,Items.Count),item);
+                try { SaveChanges(); }
+                catch {
+                    Items.Remove(item);
+                    if (saved!=null) Directory.Move(source,saved);
+                    throw;
+                }
+            };
+        }
+
         public void RemoveEntry(TEntity entity)
         {
             if (Deployment.IsManaged(entity)) throw new IOException("Disable this managed item before removing it.");
